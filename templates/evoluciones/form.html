@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}Ficha de evolución · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}{% if modo == 'crear' %}Nueva ficha de evolución{% else %}Editar ficha de evolución{% endif %}{% endblock %}
+{% block contenido %}
+
+<div class="mx-auto max-w-2xl">
+    <a href="{% url 'pacientes:detalle' paciente.pk %}" class="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-tea-navy">
+        {% include 'partials/_icono.html' with icono='volver' %} Volver a la ficha de {{ paciente.nombre_completo }}
+    </a>
+
+    <form method="post" enctype="multipart/form-data" class="card space-y-5 p-6">
+        {% csrf_token %}
+        <div>
+            <label class="label-field">Profesional(es) que realizaron la atención</label>
+            {{ form.profesionales }}
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div><label class="label-field">Fecha de la sesión</label>{{ form.fecha_atencion }}</div>
+            <div><label class="label-field">Hora de la sesión</label>{{ form.hora_atencion }}</div>
+        </div>
+        <div>
+            <label class="label-field">Lugar de atención</label>
+            {{ form.lugar }}
+        </div>
+        <div>
+            <label class="label-field">Descripción de la sesión</label>
+            {{ form.descripcion }}
+            <p class="mt-1 text-xs text-slate-400">Objetivos trabajados, avances y observaciones.</p>
+        </div>
+        <div>
+            <label class="label-field">{{ archivos_form.archivos.label }}</label>
+            {{ archivos_form.archivos }}
+            <p class="mt-1 text-xs text-slate-400">Puedes adjuntar documentos e imágenes (máx. 10 MB por archivo).</p>
+        </div>
+
+        {% if evolucion.adjuntos.all %}
+        <div class="border-t border-slate-100 pt-4">
+            <p class="label-field">Archivos ya adjuntados</p>
+            <div class="flex flex-wrap gap-2">
+                {% for adj in evolucion.adjuntos.all %}
+                <div class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-600">
+                    <a href="{{ adj.archivo.url }}" target="_blank" class="hover:text-tea-navy">{% include 'partials/_icono.html' with icono='adjunto' %}</a>
+                    {{ adj.nombre_original|truncatechars:22 }}
+                    <a href="{% url 'evoluciones:eliminar_adjunto' adj.pk %}" onclick="return confirm('¿Eliminar este archivo?');" class="text-slate-400 hover:text-tea-coral">{% include 'partials/_icono.html' with icono='basura' %}</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <a href="{% url 'pacientes:detalle' paciente.pk %}" class="btn-secondary">Cancelar</a>
+            <button type="submit" class="btn-primary">{% if modo == 'crear' %}Guardar evolución{% else %}Guardar cambios{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

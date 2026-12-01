@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titulo %}Panel principal · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}Hola, {{ user.first_name|default:user.username }} 👋{% endblock %}
+{% block contenido %}
+
+{% if user.es_admin %}
+<div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="card p-5">
+        <p class="text-sm text-slate-500">Pacientes activos</p>
+        <p class="mt-1 text-3xl font-bold text-tea-navy">{{ total_pacientes }}</p>
+    </div>
+    <div class="card p-5">
+        <p class="text-sm text-slate-500">En intervención</p>
+        <p class="mt-1 text-3xl font-bold text-tea-teal">{{ total_en_intervencion }}</p>
+    </div>
+    <div class="card p-5">
+        <p class="text-sm text-slate-500">En seguimiento</p>
+        <p class="mt-1 text-3xl font-bold text-tea-purple">{{ total_en_seguimiento }}</p>
+    </div>
+    <div class="card p-5">
+        <p class="text-sm text-slate-500">Médicos / Profesionales</p>
+        <p class="mt-1 text-3xl font-bold text-tea-blue">{{ total_medicos }}</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="mb-6 flex flex-wrap gap-3">
+    <a href="{% url 'pacientes:crear' %}" class="btn-primary">{% include 'partials/_icono.html' with icono='mas' %} Nuevo paciente</a>
+    <a href="{% url 'agenda:crear_cita' %}" class="btn-secondary">{% include 'partials/_icono.html' with icono='mas' %} Agendar cita</a>
+    <a href="{% url 'agenda:calendario' %}" class="btn-secondary">{% include 'partials/_icono.html' with icono='agenda' %} Ver agenda</a>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+    <div class="card p-5">
+        <h2 class="mb-4 text-base font-semibold text-slate-700">Citas de hoy</h2>
+        {% if citas_hoy %}
+        <ul class="divide-y divide-slate-100">
+            {% for cita in citas_hoy %}
+            <li class="flex items-center justify-between gap-3 py-3">
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-medium text-slate-800">{{ cita.hora_inicio|time:"H:i" }} · {{ cita.paciente.nombre_completo }}</p>
+                    <p class="truncate text-xs text-slate-500">
+                        {% for p in cita.profesionales.all %}{{ p.get_full_name|default:p.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                    </p>
+                </div>
+                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium
+                    {% if cita.estado_asistencia == 'ASISTIO' %} bg-tea-teal/15 text-emerald-700
+                    {% elif cita.estado_asistencia == 'NO_ASISTIO' %} bg-tea-coral/15 text-rose-700
+                    {% elif cita.estado_asistencia == 'REPROGRAMADA' %} bg-tea-amber/15 text-amber-700
+                    {% else %} bg-slate-100 text-slate-500{% endif %}">
+                    {{ cita.get_estado_asistencia_display }}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="py-6 text-center text-sm text-slate-400">No hay citas agendadas para hoy.</p>
+        {% endif %}
+    </div>
+
+    <div class="card p-5">
+        <h2 class="mb-4 text-base font-semibold text-slate-700">Próximos 7 días</h2>
+        {% if proximas_citas %}
+        <ul class="divide-y divide-slate-100">
+            {% for cita in proximas_citas %}
+            <li class="flex items-center justify-between gap-3 py-3">
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-medium text-slate-800">{{ cita.fecha|date:"d/m" }} {{ cita.hora_inicio|time:"H:i" }} · {{ cita.paciente.nombre_completo }}</p>
+                    <p class="truncate text-xs text-slate-500">
+                        {% for p in cita.profesionales.all %}{{ p.get_full_name|default:p.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                    </p>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="py-6 text-center text-sm text-slate-400">No hay citas próximas en los próximos 7 días.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

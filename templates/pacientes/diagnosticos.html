@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Diagnósticos · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}Catálogo de diagnósticos{% endblock %}
+{% block contenido %}
+
+<div class="mx-auto max-w-2xl space-y-6">
+    <form method="post" class="card flex flex-wrap items-end gap-3 p-5">
+        {% csrf_token %}
+        <div class="flex-1 min-w-[200px]">
+            <label class="label-field">Nuevo diagnóstico</label>
+            {{ form.nombre }}
+        </div>
+        <button type="submit" class="btn-primary">{% include 'partials/_icono.html' with icono='mas' %} Agregar</button>
+    </form>
+
+    <div class="card overflow-hidden">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <tr><th class="px-5 py-3">Diagnóstico</th><th class="px-5 py-3">Pacientes</th><th class="px-5 py-3"></th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for d in diagnosticos %}
+                <tr>
+                    <td class="px-5 py-3 font-medium text-slate-700">{{ d.nombre }}</td>
+                    <td class="px-5 py-3 text-slate-500">{{ d.total_pacientes }}</td>
+                    <td class="px-5 py-3 text-right">
+                        <form method="post" action="{% url 'pacientes:eliminar_diagnostico' d.pk %}" onsubmit="return confirm('¿Eliminar este diagnóstico del catálogo?');">
+                            {% csrf_token %}
+                            <button type="submit" class="text-slate-400 hover:text-tea-coral">{% include 'partials/_icono.html' with icono='basura' %}</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="px-5 py-8 text-center text-slate-400">Aún no hay diagnósticos registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

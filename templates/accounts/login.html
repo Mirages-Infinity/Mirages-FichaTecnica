@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Iniciar sesión · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block contenido_publico %}
+<div class="flex min-h-screen items-center justify-center bg-tea-bg px-4">
+    <div class="w-full max-w-sm">
+        <div class="mb-6 flex flex-col items-center text-center">
+            <img src="{% static 'img/logo.png' %}" alt="{{ NOMBRE_CENTRO }}" class="h-24 w-24 object-contain">
+            <h1 class="mt-3 text-xl font-bold text-tea-navy">{{ NOMBRE_CENTRO }}</h1>
+            <p class="text-sm text-slate-500">{{ NOMBRE_PROGRAMA }}</p>
+        </div>
+
+        <div class="card p-6">
+            <h2 class="mb-4 text-base font-semibold text-slate-700">Ingresar a la plataforma</h2>
+            {% if form.errors %}
+            <div class="mb-4 rounded-xl border border-tea-coral/30 bg-tea-coral/10 px-4 py-3 text-sm text-rose-800">
+                Usuario o contraseña incorrectos.
+            </div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="label-field" for="{{ form.username.id_for_label }}">Usuario</label>
+                    {{ form.username }}
+                </div>
+                <div class="mb-5">
+                    <label class="label-field" for="{{ form.password.id_for_label }}">Contraseña</label>
+                    {{ form.password }}
+                </div>
+                <button type="submit" class="btn-primary w-full">Ingresar</button>
+                <input type="hidden" name="next" value="{{ next }}">
+            </form>
+        </div>
+        <p class="mt-6 text-center text-xs text-slate-400">Acceso exclusivo para el equipo de {{ NOMBRE_CENTRO }}.</p>
+    </div>
+</div>
+{% endblock %}

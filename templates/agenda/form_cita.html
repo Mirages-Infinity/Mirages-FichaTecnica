@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}{% if modo == 'crear' %}Agendar cita{% else %}Editar cita{% endif %} · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}{% if modo == 'crear' %}Agendar nueva cita{% else %}Editar cita{% endif %}{% endblock %}
+{% block contenido %}
+
+<div class="mx-auto max-w-2xl">
+    <a href="{% url 'agenda:calendario' %}" class="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-tea-navy">
+        {% include 'partials/_icono.html' with icono='volver' %} Volver a la agenda
+    </a>
+
+    <form method="post" class="card space-y-5 p-6">
+        {% csrf_token %}
+        <div>
+            <label class="label-field">Paciente</label>
+            {{ form.paciente }}
+        </div>
+        <div>
+            <label class="label-field">Profesional(es)</label>
+            {{ form.profesionales }}
+            <p class="mt-1 text-xs text-slate-400">{{ form.fields.profesionales.help_text }}</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+            <div><label class="label-field">Fecha</label>{{ form.fecha }}</div>
+            <div><label class="label-field">Hora inicio</label>{{ form.hora_inicio }}</div>
+            <div><label class="label-field">Hora término</label>{{ form.hora_fin }}</div>
+        </div>
+        <div>
+            <label class="label-field">Lugar de atención</label>
+            {{ form.lugar }}
+        </div>
+        <div>
+            <label class="label-field">Notas (opcional)</label>
+            {{ form.notas }}
+        </div>
+        {% if form.non_field_errors %}
+        <p class="text-sm text-tea-coral">{{ form.non_field_errors }}</p>
+        {% endif %}
+
+        <div class="flex justify-between gap-3 border-t border-slate-100 pt-5">
+            {% if modo == 'editar' %}
+            <form method="post" action="{% url 'agenda:eliminar_cita' cita.pk %}" onsubmit="return confirm('¿Eliminar esta cita?');">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger">Eliminar cita</button>
+            </form>
+            {% else %}<span></span>{% endif %}
+            <div class="flex gap-3">
+                <a href="{% url 'agenda:calendario' %}" class="btn-secondary">Cancelar</a>
+                <button type="submit" class="btn-primary">{% if modo == 'crear' %}Agendar{% else %}Guardar cambios{% endif %}</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

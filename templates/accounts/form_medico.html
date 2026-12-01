@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}{% if modo == 'crear' %}Nuevo profesional{% else %}Editar profesional{% endif %} · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}{% if modo == 'crear' %}Registrar nuevo médico / profesional{% else %}Editar {{ medico.get_full_name }}{% endif %}{% endblock %}
+{% block contenido %}
+
+<div class="mx-auto max-w-2xl">
+    <a href="{% url 'accounts:lista_medicos' %}" class="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-tea-navy">
+        {% include 'partials/_icono.html' with icono='volver' %} Volver
+    </a>
+
+    <form method="post" class="card space-y-5 p-6">
+        {% csrf_token %}
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div><label class="label-field">Nombres</label>{{ form.first_name }}</div>
+            <div><label class="label-field">Apellidos</label>{{ form.last_name }}</div>
+            <div><label class="label-field">Usuario de acceso</label>{{ form.username }}</div>
+            <div><label class="label-field">Correo electrónico</label>{{ form.email }}</div>
+            <div><label class="label-field">Teléfono</label>{{ form.telefono }}</div>
+            <div><label class="label-field">Título profesional</label>{{ form.titulo_profesional }}</div>
+            <div><label class="label-field">Especialidad</label>{{ form.especialidad }}</div>
+            <div>
+                <label class="label-field">{{ form.password.label }}</label>
+                {{ form.password }}
+                <p class="mt-1 text-xs text-slate-400">{{ form.password.help_text }}</p>
+            </div>
+        </div>
+        <label class="flex items-center gap-2 text-sm text-slate-600">
+            {{ form.is_active }} {{ form.fields.is_active.label }}
+        </label>
+
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <a href="{% url 'accounts:lista_medicos' %}" class="btn-secondary">Cancelar</a>
+            <button type="submit" class="btn-primary">{% if modo == 'crear' %}Crear profesional{% else %}Guardar cambios{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

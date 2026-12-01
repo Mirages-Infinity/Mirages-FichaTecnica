@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block titulo %}{% if modo == 'crear' %}Nuevo paciente{% else %}Editar paciente{% endif %} · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}{% if modo == 'crear' %}Registrar nuevo paciente{% else %}Editar ficha de {{ paciente.nombre_completo }}{% endif %}{% endblock %}
+{% block contenido %}
+
+<div class="mx-auto max-w-3xl">
+    <a href="{% if modo == 'editar' %}{% url 'pacientes:detalle' paciente.pk %}{% else %}{% url 'pacientes:lista' %}{% endif %}" class="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-tea-navy">
+        {% include 'partials/_icono.html' with icono='volver' %} Volver
+    </a>
+
+    <form method="post" class="card space-y-6 p-6">
+        {% csrf_token %}
+
+        <div>
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-tea-navy">Datos del paciente</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label class="label-field">Nombre completo</label>
+                    {{ form.nombre_completo }}
+                </div>
+                <div>
+                    <label class="label-field">RUT</label>
+                    {{ form.rut }}
+                </div>
+                <div>
+                    <label class="label-field">Fecha de nacimiento</label>
+                    {{ form.fecha_nacimiento }}
+                </div>
+                <div>
+                    <label class="label-field">Estado</label>
+                    {{ form.estado }}
+                </div>
+                <div>
+                    <label class="label-field">Establecimiento educacional</label>
+                    {{ form.establecimiento_educacional }}
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="label-field">Dirección</label>
+                    {{ form.direccion }}
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-tea-navy">Diagnóstico(s)</h2>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {{ form.diagnosticos }}
+            </div>
+            {% if not form.diagnosticos.field.queryset.exists %}
+            <p class="mt-2 text-sm text-slate-400">Aún no hay diagnósticos en el catálogo. Un administrador puede agregarlos en "Diagnósticos".</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-tea-navy">Cuidador / Contacto</h2>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="label-field">Nombre del cuidador/a responsable</label>
+                    {{ form.nombre_cuidador }}
+                </div>
+                <div>
+                    <label class="label-field">Teléfono de contacto (WhatsApp)</label>
+                    {{ form.telefono_cuidador }}
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <label class="label-field">Observaciones generales</label>
+            {{ form.observaciones_generales }}
+        </div>
+
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <a href="{% if modo == 'editar' %}{% url 'pacientes:detalle' paciente.pk %}{% else %}{% url 'pacientes:lista' %}{% endif %}" class="btn-secondary">Cancelar</a>
+            <button type="submit" class="btn-primary">{% if modo == 'crear' %}Registrar paciente{% else %}Guardar cambios{% endif %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

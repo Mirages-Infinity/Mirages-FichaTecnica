@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}Reportes mensuales{% endblock %}
+{% block contenido %}
+
+<form method="get" class="mb-6 flex flex-wrap items-end gap-3">
+    <div>
+        <label class="label-field">Mes</label>
+        <select name="mes" class="input-field w-auto" onchange="this.form.submit()">
+            {% for valor, etiqueta in meses %}
+            <option value="{{ valor }}" {% if mes == valor %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="label-field">Año</label>
+        <input type="number" name="anio" value="{{ anio }}" class="input-field w-24" onchange="this.form.submit()">
+    </div>
+</form>
+
+<div class="mb-6 grid gap-4 sm:grid-cols-3">
+    <div class="card p-5">
+        <p class="text-sm text-slate-500">Atenciones totales del programa</p>
+        <p class="mt-1 text-3xl font-bold text-tea-navy">{{ total_global }}</p>
+    </div>
+    <div class="card p-5">
+        <p class="text-sm text-slate-500">Asistencias</p>
+        <p class="mt-1 text-3xl font-bold text-tea-teal">{{ asistidas_global }}</p>
+    </div>
+    <div class="card p-5">
+        <p class="text-sm text-slate-500">% de asistencia global</p>
+        <p class="mt-1 text-3xl font-bold text-tea-blue">{% if porcentaje_global is not None %}{{ porcentaje_global }}%{% else %}—{% endif %}</p>
+    </div>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+    <div class="card p-5">
+        <h3 class="mb-4 text-base font-semibold text-slate-700">% de asistencia por paciente</h3>
+        {% if reporte_pacientes %}
+        <table class="w-full text-left text-sm">
+            <thead class="text-xs uppercase text-slate-400"><tr><th class="py-2">Paciente</th><th class="py-2">Asistidas</th><th class="py-2">% asistencia</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for item in reporte_pacientes %}
+                <tr><td class="py-2 font-medium text-slate-700">{{ item.paciente }}</td><td class="py-2 text-slate-600">{{ item.asistidas }}/{{ item.total }}</td><td class="py-2 text-slate-600">{{ item.porcentaje }}%</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}<p class="py-6 text-center text-sm text-slate-400">Sin datos para este mes.</p>{% endif %}
+    </div>
+
+    <div class="card p-5">
+        <h3 class="mb-4 text-base font-semibold text-slate-700">Atenciones realizadas por profesional</h3>
+        {% if reporte_profesionales %}
+        <table class="w-full text-left text-sm">
+            <thead class="text-xs uppercase text-slate-400"><tr><th class="py-2">Profesional</th><th class="py-2">Atenciones</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for nombre, total in reporte_profesionales %}
+                <tr><td class="py-2 font-medium text-slate-700">{{ nombre }}</td><td class="py-2 text-slate-600">{{ total }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}<p class="py-6 text-center text-sm text-slate-400">Sin datos para este mes.</p>{% endif %}
+    </div>
+</div>
+{% endblock %}

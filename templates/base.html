@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block titulo %}{{ NOMBRE_CENTRO }}{% endblock %}</title>
+<link rel="icon" type="image/png" href="{% static 'img/logo-32.png' %}">
+<link rel="apple-touch-icon" href="{% static 'img/logo-180.png' %}">
+<link rel="stylesheet" href="{% static 'css/output.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-tea-bg text-slate-800">
+{% if user.is_authenticated %}
+<div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 -translate-x-full transform bg-white border-r border-slate-200 transition-transform duration-200 lg:static lg:translate-x-0 flex flex-col">
+        <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-100">
+            <img src="{% static 'img/logo.png' %}" alt="{{ NOMBRE_CENTRO }}" class="h-11 w-11 object-contain">
+            <div>
+                <p class="text-base font-bold text-tea-navy leading-tight">{{ NOMBRE_CENTRO }}</p>
+                <p class="text-xs text-slate-500 leading-tight">Ficha Técnica</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-4 py-4 space-y-1">
+            <a href="{% url 'core:panel' %}" class="{% if request.resolver_match.view_name == 'core:panel' %}nav-link-active{% else %}nav-link{% endif %}">
+                {% include 'partials/_icono.html' with icono='home' %}
+                Panel principal
+            </a>
+            <a href="{% url 'pacientes:lista' %}" class="{% if request.resolver_match.app_name == 'pacientes' and request.resolver_match.url_name != 'diagnosticos' %}nav-link-active{% else %}nav-link{% endif %}">
+                {% include 'partials/_icono.html' with icono='pacientes' %}
+                Pacientes
+            </a>
+            <a href="{% url 'agenda:calendario' %}" class="{% if request.resolver_match.url_name == 'calendario' %}nav-link-active{% else %}nav-link{% endif %}">
+                {% include 'partials/_icono.html' with icono='agenda' %}
+                Agenda
+            </a>
+            <a href="{% url 'agenda:reportes' %}" class="{% if request.resolver_match.url_name == 'reportes' %}nav-link-active{% else %}nav-link{% endif %}">
+                {% include 'partials/_icono.html' with icono='reportes' %}
+                Reportes
+            </a>
+
+            {% if user.es_admin %}
+            <p class="pt-4 pb-1 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Administración</p>
+            <a href="{% url 'accounts:lista_medicos' %}" class="{% if request.resolver_match.url_name == 'lista_medicos' %}nav-link-active{% else %}nav-link{% endif %}">
+                {% include 'partials/_icono.html' with icono='medicos' %}
+                Médicos / Profesionales
+            </a>
+            <a href="{% url 'accounts:lista_especialidades' %}" class="{% if request.resolver_match.url_name == 'lista_especialidades' %}nav-link-active{% else %}nav-link{% endif %}">
+                {% include 'partials/_icono.html' with icono='especialidad' %}
+                Especialidades
+            </a>
+            <a href="{% url 'pacientes:diagnosticos' %}" class="{% if request.resolver_match.url_name == 'diagnosticos' %}nav-link-active{% else %}nav-link{% endif %}">
+                {% include 'partials/_icono.html' with icono='diagnostico' %}
+                Diagnósticos
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="border-t border-slate-100 p-4">
+            <div class="flex items-center gap-3 rounded-xl bg-tea-navy/5 px-3 py-2.5">
+                <div class="flex h-9 w-9 items-center justify-center rounded-full bg-tea-navy text-sm font-bold text-white">
+                    {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-semibold text-slate-700">{{ user.get_full_name|default:user.username }}</p>
+                    <p class="truncate text-xs text-slate-500">{{ user.get_rol_display }}</p>
+                </div>
+            </div>
+            <form action="{% url 'accounts:logout' %}" method="post" class="mt-3">
+                {% csrf_token %}
+                <button type="submit" class="nav-link w-full justify-center text-tea-coral hover:bg-tea-coral/10 hover:text-tea-coral">
+                    {% include 'partials/_icono.html' with icono='salir' %}
+                    Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div id="overlay-sidebar" class="fixed inset-0 z-30 hidden bg-slate-900/30 lg:hidden"></div>
+
+    <!-- Contenido -->
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header class="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3 lg:px-8">
+            <button id="btn-abrir-sidebar" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Abrir menú">
+                {% include 'partials/_icono.html' with icono='menu' %}
+            </button>
+            <h1 class="text-lg font-semibold text-slate-800">{% block encabezado %}{% endblock %}</h1>
+            <div class="w-9 lg:hidden"></div>
+        </header>
+
+        <main class="flex-1 px-4 py-6 lg:px-8">
+            {% include 'partials/_mensajes.html' %}
+            {% block contenido %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script>
+    const btnAbrir = document.getElementById('btn-abrir-sidebar');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay-sidebar');
+    function alternarSidebar(mostrar) {
+        sidebar.classList.toggle('-translate-x-full', !mostrar);
+        overlay.classList.toggle('hidden', !mostrar);
+    }
+    btnAbrir?.addEventListener('click', () => alternarSidebar(true));
+    overlay?.addEventListener('click', () => alternarSidebar(false));
+</script>
+{% else %}
+    {% include 'partials/_mensajes.html' %}
+    {% block contenido_publico %}{% endblock %}
+{% endif %}
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

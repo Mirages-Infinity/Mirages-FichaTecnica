@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Editar especialidad · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}Editar especialidad{% endblock %}
+{% block contenido %}
+
+<div class="mx-auto max-w-md">
+    <a href="{% url 'accounts:lista_especialidades' %}" class="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-tea-navy">
+        {% include 'partials/_icono.html' with icono='volver' %} Volver
+    </a>
+    <form method="post" class="card space-y-4 p-6">
+        {% csrf_token %}
+        <div><label class="label-field">Nombre</label>{{ form.nombre }}</div>
+        <div><label class="label-field">Color en agenda</label>{{ form.color }}</div>
+        <label class="flex items-center gap-2 text-sm text-slate-600">{{ form.activa }} Especialidad activa</label>
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <a href="{% url 'accounts:lista_especialidades' %}" class="btn-secondary">Cancelar</a>
+            <button type="submit" class="btn-primary">Guardar cambios</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

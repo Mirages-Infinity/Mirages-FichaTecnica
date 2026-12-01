@@ -3,10 +3,18 @@
 {% block encabezado %}Pacientes{% endblock %}
 {% block contenido %}
 
-<div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <form method="get" class="flex flex-1 flex-wrap gap-3">
-        <div class="relative flex-1 min-w-[220px]">
-            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">{% include 'partials/_icono.html' with icono='buscar' %}</span>
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <p class="page-eyebrow">Gestión de fichas</p>
+        <h2 class="mt-1 text-2xl font-bold text-slate-800">Pacientes</h2>
+    </div>
+    <a href="{% url 'pacientes:crear' %}" class="btn-primary">{% include 'partials/_icono.html' with icono='mas' %} Nuevo paciente</a>
+</div>
+
+<div class="card mb-5 p-4">
+    <form method="get" class="flex flex-wrap items-center gap-3">
+        <div class="relative min-w-[240px] flex-1">
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">{% include 'partials/_icono.html' with icono='buscar' %}</span>
             <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar por nombre o RUT..." class="input-field pl-10">
         </div>
         <select name="estado" class="input-field w-auto" onchange="this.form.submit()">
@@ -17,46 +25,60 @@
         </select>
         <button type="submit" class="btn-secondary">Filtrar</button>
     </form>
-    <a href="{% url 'pacientes:crear' %}" class="btn-primary shrink-0">{% include 'partials/_icono.html' with icono='mas' %} Nuevo paciente</a>
 </div>
 
-<div class="card overflow-hidden">
+<div class="card table-wrap overflow-hidden">
     <div class="overflow-x-auto">
-    <table class="w-full text-left text-sm">
-        <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+    <table>
+        <thead>
             <tr>
-                <th class="px-5 py-3">Paciente</th>
-                <th class="px-5 py-3">Edad</th>
-                <th class="px-5 py-3">Diagnóstico(s)</th>
-                <th class="px-5 py-3">Cuidador / Contacto</th>
-                <th class="px-5 py-3">Estado</th>
+                <th>Paciente</th>
+                <th>Edad</th>
+                <th>Diagnóstico(s)</th>
+                <th>Cuidador / Contacto</th>
+                <th>Estado</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody>
             {% for paciente in pacientes %}
-            <tr class="cursor-pointer hover:bg-slate-50" onclick="window.location='{% url 'pacientes:detalle' paciente.pk %}'">
-                <td class="px-5 py-3">
-                    <p class="font-medium text-slate-800">{{ paciente.nombre_completo }}</p>
-                    <p class="text-xs text-slate-500">{{ paciente.rut }}</p>
+            <tr class="cursor-pointer" onclick="window.location='{% url 'pacientes:detalle' paciente.pk %}'">
+                <td>
+                    <div class="flex items-center gap-3">
+                        <div class="avatar h-10 w-10 shrink-0 {% if paciente.estado == 'EN_INTERVENCION' %}bg-gradient-to-br from-tea-teal to-tea-blue{% else %}bg-gradient-to-br from-tea-purple to-tea-blue{% endif %}">
+                            {{ paciente.nombre_completo|slice:":1" }}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="truncate font-medium text-slate-800">{{ paciente.nombre_completo }}</p>
+                            <p class="truncate text-xs text-slate-400">{{ paciente.rut }}</p>
+                        </div>
+                    </div>
                 </td>
-                <td class="px-5 py-3 text-slate-600">{{ paciente.edad }} años</td>
-                <td class="px-5 py-3 text-slate-600">
-                    {% for d in paciente.diagnosticos.all %}{{ d.nombre }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-slate-400">—</span>{% endfor %}
+                <td class="text-slate-600">{{ paciente.edad }} años</td>
+                <td class="text-slate-600">
+                    <div class="flex flex-wrap gap-1.5">
+                        {% for d in paciente.diagnosticos.all %}<span class="badge badge-navy">{{ d.nombre }}</span>{% empty %}<span class="text-slate-300">—</span>{% endfor %}
+                    </div>
                 </td>
-                <td class="px-5 py-3 text-slate-600">
+                <td class="text-slate-600">
                     <p>{{ paciente.nombre_cuidador }}</p>
-                    <p class="text-xs text-slate-500">{{ paciente.telefono_cuidador }}</p>
+                    <p class="flex items-center gap-1.5 text-xs text-slate-400">{% include 'partials/_icono.html' with icono='telefono' %}{{ paciente.telefono_cuidador }}</p>
                 </td>
-                <td class="px-5 py-3">
+                <td>
                     {% if paciente.estado == 'EN_INTERVENCION' %}
-                    <span class="rounded-full bg-tea-teal/15 px-2.5 py-1 text-xs font-medium text-emerald-700">{{ paciente.get_estado_display }}</span>
+                    <span class="badge badge-teal"><span class="badge-dot bg-teal-500"></span>{{ paciente.get_estado_display }}</span>
                     {% else %}
-                    <span class="rounded-full bg-tea-purple/15 px-2.5 py-1 text-xs font-medium text-violet-700">{{ paciente.get_estado_display }}</span>
+                    <span class="badge badge-purple"><span class="badge-dot bg-violet-500"></span>{{ paciente.get_estado_display }}</span>
                     {% endif %}
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="5" class="px-5 py-10 text-center text-slate-400">No se encontraron pacientes.</td></tr>
+            <tr><td colspan="5">
+                <div class="empty-state">
+                    <span class="empty-icon">{% include 'partials/_icono.html' with icono='pacientes' %}</span>
+                    <p class="text-sm font-medium text-slate-500">No se encontraron pacientes</p>
+                    <p class="text-sm text-slate-400">Prueba a cambiar los filtros o registra un nuevo paciente.</p>
+                </div>
+            </td></tr>
             {% endfor %}
         </tbody>
     </table>

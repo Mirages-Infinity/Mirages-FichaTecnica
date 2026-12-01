@@ -3,58 +3,75 @@
 {% block encabezado %}Médicos y profesionales{% endblock %}
 {% block contenido %}
 
-<div class="mb-5 flex justify-end">
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <p class="page-eyebrow">Administración</p>
+        <h2 class="mt-1 text-2xl font-bold text-slate-800">Médicos y profesionales</h2>
+    </div>
     <a href="{% url 'accounts:crear_medico' %}" class="btn-primary">{% include 'partials/_icono.html' with icono='mas' %} Nuevo profesional</a>
 </div>
 
-<div class="card overflow-hidden">
+<div class="card table-wrap overflow-hidden">
     <div class="overflow-x-auto">
-    <table class="w-full text-left text-sm">
-        <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+    <table>
+        <thead>
             <tr>
-                <th class="px-5 py-3">Nombre</th>
-                <th class="px-5 py-3">Usuario</th>
-                <th class="px-5 py-3">Especialidad</th>
-                <th class="px-5 py-3">Contacto</th>
-                <th class="px-5 py-3">Estado</th>
-                <th class="px-5 py-3"></th>
+                <th>Nombre</th>
+                <th>Usuario</th>
+                <th>Especialidad</th>
+                <th>Contacto</th>
+                <th>Estado</th>
+                <th></th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody>
             {% for medico in medicos %}
             <tr>
-                <td class="px-5 py-3 font-medium text-slate-800">{{ medico.get_full_name|default:medico.username }}
-                    <p class="text-xs font-normal text-slate-500">{{ medico.titulo_profesional }}</p>
+                <td>
+                    <div class="flex items-center gap-3">
+                        <div class="avatar h-10 w-10 shrink-0 bg-gradient-to-br from-tea-navy to-tea-blue">
+                            {{ medico.first_name|slice:":1"|upper }}{{ medico.last_name|slice:":1"|upper }}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="truncate font-medium text-slate-800">{{ medico.get_full_name|default:medico.username }}</p>
+                            <p class="truncate text-xs text-slate-400">{{ medico.titulo_profesional|default:"—" }}</p>
+                        </div>
+                    </div>
                 </td>
-                <td class="px-5 py-3 text-slate-600">{{ medico.username }}</td>
-                <td class="px-5 py-3">
+                <td class="text-slate-500">{{ medico.username }}</td>
+                <td>
                     {% if medico.especialidad %}
-                    <span class="rounded-full bg-tea-navy/10 px-2.5 py-1 text-xs font-medium text-tea-navy">{{ medico.especialidad.nombre }}</span>
-                    {% else %}<span class="text-slate-400">—</span>{% endif %}
+                    <span class="badge badge-navy">{{ medico.especialidad.nombre }}</span>
+                    {% else %}<span class="text-slate-300">—</span>{% endif %}
                 </td>
-                <td class="px-5 py-3 text-slate-600">
-                    <p>{{ medico.email|default:"—" }}</p>
-                    <p class="text-xs text-slate-500">{{ medico.telefono }}</p>
+                <td class="text-slate-600">
+                    <p class="text-sm">{{ medico.email|default:"—" }}</p>
+                    <p class="flex items-center gap-1.5 text-xs text-slate-400">{% if medico.telefono %}{% include 'partials/_icono.html' with icono='telefono' %}{{ medico.telefono }}{% endif %}</p>
                 </td>
-                <td class="px-5 py-3">
+                <td>
                     {% if medico.is_active %}
-                    <span class="rounded-full bg-tea-teal/15 px-2.5 py-1 text-xs font-medium text-emerald-700">Activo</span>
+                    <span class="badge badge-teal"><span class="badge-dot bg-teal-500"></span>Activo</span>
                     {% else %}
-                    <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">Inactivo</span>
+                    <span class="badge badge-slate"><span class="badge-dot bg-slate-400"></span>Inactivo</span>
                     {% endif %}
                 </td>
-                <td class="px-5 py-3 text-right whitespace-nowrap">
-                    <a href="{% url 'accounts:editar_medico' medico.pk %}" class="mr-3 text-slate-400 hover:text-tea-navy">{% include 'partials/_icono.html' with icono='editar' %}</a>
+                <td class="text-right whitespace-nowrap">
+                    <a href="{% url 'accounts:editar_medico' medico.pk %}" class="icon-btn">{% include 'partials/_icono.html' with icono='editar' %}</a>
                     <form method="post" action="{% url 'accounts:alternar_estado_medico' medico.pk %}" class="inline">
                         {% csrf_token %}
-                        <button type="submit" class="text-xs font-medium {% if medico.is_active %}text-tea-coral{% else %}text-tea-teal{% endif %} hover:underline">
-                            {{ medico.is_active|yesno:"Desactivar,Activar" }}
+                        <button type="submit" class="icon-btn {% if medico.is_active %}hover:text-tea-coral{% else %}hover:text-teal-600{% endif %}" title="{{ medico.is_active|yesno:'Desactivar,Activar' }}">
+                            {% if medico.is_active %}{% include 'partials/_icono.html' with icono='equis' %}{% else %}{% include 'partials/_icono.html' with icono='check' %}{% endif %}
                         </button>
                     </form>
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">Aún no hay médicos registrados.</td></tr>
+            <tr><td colspan="6">
+                <div class="empty-state">
+                    <span class="empty-icon">{% include 'partials/_icono.html' with icono='medicos' %}</span>
+                    <p class="text-sm text-slate-400">Aún no hay médicos registrados.</p>
+                </div>
+            </td></tr>
             {% endfor %}
         </tbody>
     </table>

@@ -1,12 +1,21 @@
 {% if messages %}
-<div class="mb-4 space-y-2">
+<div class="mb-5 space-y-2.5">
     {% for message in messages %}
-    <div class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm
-        {% if message.tags == 'success' %} border-tea-teal/30 bg-tea-teal/10 text-emerald-800
-        {% elif message.tags == 'error' %} border-tea-coral/30 bg-tea-coral/10 text-rose-800
-        {% elif message.tags == 'warning' %} border-tea-amber/30 bg-tea-amber/10 text-amber-800
-        {% else %} border-tea-blue/30 bg-tea-blue/10 text-sky-800{% endif %}">
-        <span>{{ message }}</span>
+    <div class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-soft
+        {% if message.tags == 'success' %} border-tea-teal/25 bg-white text-slate-700
+        {% elif message.tags == 'error' %} border-tea-coral/25 bg-white text-slate-700
+        {% elif message.tags == 'warning' %} border-tea-amber/30 bg-white text-slate-700
+        {% else %} border-tea-blue/25 bg-white text-slate-700{% endif %}">
+        <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full
+            {% if message.tags == 'success' %} bg-tea-teal/15 text-teal-600
+            {% elif message.tags == 'error' %} bg-tea-coral/15 text-rose-600
+            {% elif message.tags == 'warning' %} bg-tea-amber/20 text-amber-600
+            {% else %} bg-tea-blue/15 text-sky-600{% endif %}">
+            {% if message.tags == 'success' %}{% include 'partials/_icono.html' with icono='check' %}
+            {% elif message.tags == 'error' %}{% include 'partials/_icono.html' with icono='equis' %}
+            {% else %}{% include 'partials/_icono.html' with icono='destacado' %}{% endif %}
+        </span>
+        <span class="pt-0.5">{{ message }}</span>
     </div>
     {% endfor %}
 </div>

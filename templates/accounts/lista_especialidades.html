@@ -3,8 +3,14 @@
 {% block encabezado %}Especialidades{% endblock %}
 {% block contenido %}
 
-<div class="mx-auto max-w-2xl space-y-6">
-    <form method="post" class="card flex flex-wrap items-end gap-3 p-5">
+<div class="mx-auto max-w-2xl">
+    <div class="mb-6">
+        <p class="page-eyebrow">Administración</p>
+        <h2 class="mt-1 text-2xl font-bold text-slate-800">Especialidades</h2>
+        <p class="mt-1 text-sm text-slate-500">Definen el color con que cada profesional aparece en la agenda.</p>
+    </div>
+
+    <form method="post" class="card mb-6 flex flex-wrap items-end gap-3 p-5">
         {% csrf_token %}
         <div class="flex-1 min-w-[180px]">
             <label class="label-field">Nombre</label>
@@ -17,30 +23,36 @@
         <button type="submit" class="btn-primary">{% include 'partials/_icono.html' with icono='mas' %} Agregar</button>
     </form>
 
-    <div class="card overflow-hidden">
-        <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                <tr><th class="px-5 py-3">Especialidad</th><th class="px-5 py-3">Color</th><th class="px-5 py-3">Estado</th><th class="px-5 py-3"></th></tr>
+    <div class="card table-wrap overflow-hidden">
+        <table>
+            <thead>
+                <tr><th>Especialidad</th><th>Color</th><th>Estado</th><th></th></tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody>
                 {% for e in especialidades %}
                 <tr>
-                    <td class="px-5 py-3 font-medium text-slate-700">{{ e.nombre }}</td>
-                    <td class="px-5 py-3">
+                    <td class="font-medium text-slate-700">{{ e.nombre }}</td>
+                    <td>
                         <span class="inline-flex items-center gap-2">
-                            <span class="h-3.5 w-3.5 rounded-full" style="background-color: {{ e.hex_color }}"></span>
+                            <span class="h-3.5 w-3.5 rounded-full shadow-sm" style="background-color: {{ e.hex_color }}"></span>
                             {{ e.get_color_display }}
                         </span>
                     </td>
-                    <td class="px-5 py-3">
-                        {% if e.activa %}<span class="text-emerald-700">Activa</span>{% else %}<span class="text-slate-400">Inactiva</span>{% endif %}
+                    <td>
+                        {% if e.activa %}<span class="badge badge-teal"><span class="badge-dot bg-teal-500"></span>Activa</span>
+                        {% else %}<span class="badge badge-slate"><span class="badge-dot bg-slate-400"></span>Inactiva</span>{% endif %}
                     </td>
-                    <td class="px-5 py-3 text-right">
-                        <a href="{% url 'accounts:editar_especialidad' e.pk %}" class="text-slate-400 hover:text-tea-navy">{% include 'partials/_icono.html' with icono='editar' %}</a>
+                    <td class="text-right">
+                        <a href="{% url 'accounts:editar_especialidad' e.pk %}" class="icon-btn">{% include 'partials/_icono.html' with icono='editar' %}</a>
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="4" class="px-5 py-8 text-center text-slate-400">Aún no hay especialidades.</td></tr>
+                <tr><td colspan="4">
+                    <div class="empty-state">
+                        <span class="empty-icon">{% include 'partials/_icono.html' with icono='especialidad' %}</span>
+                        <p class="text-sm text-slate-400">Aún no hay especialidades.</p>
+                    </div>
+                </td></tr>
                 {% endfor %}
             </tbody>
         </table>

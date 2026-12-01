@@ -6,18 +6,33 @@
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/es.global.min.js"></script>
+<style>
+    .fc { --fc-border-color: #eef1f5; --fc-today-bg-color: rgba(20,87,133,0.045); font-family: inherit; }
+    .fc .fc-toolbar { gap: .75rem; flex-wrap: wrap; }
+    .fc .fc-toolbar-title { font-size: 1.05rem; font-weight: 700; color: #1e293b; }
+    .fc .fc-button { background: #fff; border: 1px solid #e2e8f0; color: #145785; border-radius: .65rem; font-weight: 600; text-transform: capitalize; box-shadow: none !important; padding: .4rem .85rem; font-size: .825rem; }
+    .fc .fc-button:hover { background: rgba(20,87,133,.06); border-color: rgba(20,87,133,.3); }
+    .fc .fc-button:focus { box-shadow: 0 0 0 2px rgba(20,87,133,.25) !important; }
+    .fc .fc-button-primary:not(:disabled).fc-button-active,
+    .fc .fc-button-primary:not(:disabled):active { background: #145785; border-color: #145785; color: #fff; }
+    .fc .fc-col-header-cell-cushion { color: #64748b; font-weight: 700; font-size: .7rem; text-transform: uppercase; letter-spacing: .03em; padding: 10px 4px; }
+    .fc .fc-timegrid-slot-label-cushion, .fc .fc-timegrid-axis-cushion { color: #94a3b8; font-size: .72rem; }
+    .fc-event { border-radius: 8px; border: none !important; cursor: pointer; }
+    .fc-timegrid-event .fc-event-main { padding: 3px 6px; }
+    .fc-timegrid-event .fc-event-time, .fc-timegrid-event .fc-event-title { font-size: .72rem; font-weight: 600; }
+    .fc-daygrid-event { padding: 1px 4px; font-weight: 600; }
+    .fc-direction-ltr .fc-daygrid-event.fc-event-end, .fc-direction-ltr .fc-daygrid-event.fc-event-start { margin-top: 2px; }
+</style>
 {% endblock %}
 
 {% block contenido %}
 
-<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
-        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full" style="background:#50a39e"></span> Terapia Ocupacional</span>
-        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full" style="background:#fbb244"></span> Fonoaudiología</span>
-        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full" style="background:#fd7d6f"></span> Educación Diferencial</span>
-        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-full" style="background:#2f7fb8"></span> Psicología</span>
+<div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <p class="page-eyebrow">Equipo completo</p>
+        <h2 class="mt-1 text-2xl font-bold text-slate-800">Agenda</h2>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3">
         <select id="filtro-profesional" class="input-field w-auto">
             <option value="">Todos los profesionales</option>
             {% for p in profesionales %}
@@ -28,28 +43,42 @@
     </div>
 </div>
 
+<div class="card mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3.5">
+    <span class="text-xs font-semibold uppercase tracking-wide text-slate-400">Especialidades</span>
+    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600"><span class="h-2.5 w-2.5 rounded-full" style="background:#50a39e"></span> Terapia Ocupacional</span>
+    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600"><span class="h-2.5 w-2.5 rounded-full" style="background:#fbb244"></span> Fonoaudiología</span>
+    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600"><span class="h-2.5 w-2.5 rounded-full" style="background:#fd7d6f"></span> Educación Diferencial</span>
+    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600"><span class="h-2.5 w-2.5 rounded-full" style="background:#2f7fb8"></span> Psicología</span>
+    <span class="ml-auto inline-flex items-center gap-1.5 text-xs font-medium text-slate-400"><span class="h-2.5 w-2.5 rounded-full" style="background:linear-gradient(135deg,#50a39e 50%,#fbb244 50%)"></span> Sesión dupla</span>
+</div>
+
 <div class="card p-3 sm:p-5">
     <div id="calendario"></div>
 </div>
 
 <!-- Modal de acción rápida sobre una cita -->
-<div id="modal-cita" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 px-4">
-    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <div class="mb-4 flex items-start justify-between">
-            <div>
-                <p id="modal-paciente" class="text-base font-semibold text-slate-800"></p>
-                <p id="modal-detalle" class="text-sm text-slate-500"></p>
+<div id="modal-cita" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 px-4 backdrop-blur-[2px]">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-soft-lg">
+        <div class="mb-4 flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div id="modal-avatar" class="avatar h-11 w-11 shrink-0 bg-gradient-to-br from-tea-navy to-tea-blue"></div>
+                <div class="min-w-0">
+                    <p id="modal-paciente" class="truncate text-base font-semibold text-slate-800"></p>
+                    <p id="modal-detalle" class="text-xs text-slate-400"></p>
+                </div>
             </div>
-            <button id="modal-cerrar" class="text-slate-400 hover:text-slate-600">{% include 'partials/_icono.html' with icono='equis' %}</button>
+            <button id="modal-cerrar" class="icon-btn shrink-0">{% include 'partials/_icono.html' with icono='equis' %}</button>
         </div>
 
-        <p id="modal-confirmado" class="mb-3 hidden rounded-lg bg-tea-teal/10 px-3 py-2 text-xs font-medium text-emerald-700"></p>
+        <p id="modal-confirmado" class="mb-4 hidden flex items-center gap-2 rounded-lg bg-tea-teal/10 px-3 py-2 text-xs font-medium text-emerald-700">
+            {% include 'partials/_icono.html' with icono='check' %} Confirmado por el cuidador
+        </p>
 
         <p class="label-field mb-2">Marcar estado de la cita</p>
-        <div class="mb-4 grid grid-cols-3 gap-2">
-            <button data-estado="ASISTIO" class="btn-estado rounded-xl border border-tea-teal/30 bg-tea-teal/10 px-2 py-2 text-xs font-semibold text-emerald-700 hover:bg-tea-teal/20">Asistió</button>
-            <button data-estado="NO_ASISTIO" class="btn-estado rounded-xl border border-tea-coral/30 bg-tea-coral/10 px-2 py-2 text-xs font-semibold text-rose-700 hover:bg-tea-coral/20">No asistió</button>
-            <button data-estado="REPROGRAMADA" class="btn-estado rounded-xl border border-tea-amber/30 bg-tea-amber/10 px-2 py-2 text-xs font-semibold text-amber-700 hover:bg-tea-amber/20">Reprogramada</button>
+        <div class="mb-5 grid grid-cols-3 gap-2">
+            <button data-estado="ASISTIO" class="btn-estado flex flex-col items-center gap-1 rounded-xl border border-tea-teal/30 bg-tea-teal/10 px-2 py-2.5 text-xs font-semibold text-teal-700 transition hover:bg-tea-teal hover:text-white">Asistió</button>
+            <button data-estado="NO_ASISTIO" class="btn-estado flex flex-col items-center gap-1 rounded-xl border border-tea-coral/30 bg-tea-coral/10 px-2 py-2.5 text-xs font-semibold text-rose-700 transition hover:bg-tea-coral hover:text-white">No asistió</button>
+            <button data-estado="REPROGRAMADA" class="btn-estado flex flex-col items-center gap-1 rounded-xl border border-tea-amber/30 bg-tea-amber/10 px-2 py-2.5 text-xs font-semibold text-amber-700 transition hover:bg-tea-amber hover:text-white">Reprogramada</button>
         </div>
 
         <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
@@ -105,16 +134,13 @@ document.addEventListener('DOMContentLoaded', function () {
             info.jsEvent.preventDefault();
             const props = info.event.extendedProps;
             citaActualId = info.event.id;
+            document.getElementById('modal-avatar').textContent = (props.paciente || '?').slice(0, 1).toUpperCase();
             document.getElementById('modal-paciente').textContent = props.paciente;
             document.getElementById('modal-detalle').textContent =
                 `${info.event.start.toLocaleDateString('es-CL')} ${info.event.start.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'})} · ${props.profesionales} · ${props.lugar}`;
             const confirmado = document.getElementById('modal-confirmado');
-            if (props.confirmado) {
-                confirmado.textContent = 'Confirmado por el cuidador';
-                confirmado.classList.remove('hidden');
-            } else {
-                confirmado.classList.add('hidden');
-            }
+            confirmado.classList.toggle('hidden', !props.confirmado);
+            confirmado.classList.toggle('flex', !!props.confirmado);
             document.getElementById('modal-editar').href = `/agenda/citas/${citaActualId}/editar/`;
             const btnEvolucion = document.getElementById('modal-evolucion');
             if (props.estadoCodigo === 'ASISTIO') {
@@ -135,6 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     });
+    modal.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } });
 
     document.querySelectorAll('.btn-estado').forEach(btn => {
         btn.addEventListener('click', () => {

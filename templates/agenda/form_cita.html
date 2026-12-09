@@ -52,7 +52,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-6 py-4">
             {% if modo == 'editar' %}
-            <form method="post" action="{% url 'agenda:eliminar_cita' cita.pk %}" onsubmit="return confirm('¿Eliminar esta cita?');">
+            <form method="post" action="{% url 'agenda:eliminar_cita' cita.pk %}" data-confirm="¿Eliminar esta cita? Esta acción no se puede deshacer.">
                 {% csrf_token %}
                 <button type="submit" class="btn-danger">{% include 'partials/_icono.html' with icono='basura' %} Eliminar cita</button>
             </form>

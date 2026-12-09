@@ -1,0 +1,73 @@
+<div id="modal-confirmar" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 px-4 backdrop-blur-[2px]">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-soft-lg">
+        <div class="flex items-start gap-3.5">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tea-coral/10 text-tea-coral">
+                {% include 'partials/_icono.html' with icono='alerta' %}
+            </span>
+            <div class="min-w-0 pt-1">
+                <p class="text-base font-semibold text-slate-800">Confirmar acción</p>
+                <p id="modal-confirmar-mensaje" class="mt-1 text-sm leading-relaxed text-slate-500"></p>
+            </div>
+        </div>
+        <div class="mt-5 flex justify-end gap-3">
+            <button type="button" id="modal-confirmar-cancelar" class="btn-secondary">Cancelar</button>
+            <button type="button" id="modal-confirmar-aceptar" class="btn-danger">{% include 'partials/_icono.html' with icono='basura' %} Sí, eliminar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const modal = document.getElementById('modal-confirmar');
+    const mensajeEl = document.getElementById('modal-confirmar-mensaje');
+    const btnCancelar = document.getElementById('modal-confirmar-cancelar');
+    const btnAceptar = document.getElementById('modal-confirmar-aceptar');
+    let alConfirmar = null;
+
+    function abrir(mensaje, callback) {
+        mensajeEl.textContent = mensaje;
+        alConfirmar = callback;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function cerrar() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        alConfirmar = null;
+    }
+
+    btnCancelar.addEventListener('click', cerrar);
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) cerrar();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) cerrar();
+    });
+    btnAceptar.addEventListener('click', function () {
+        const callback = alConfirmar;
+        cerrar();
+        if (callback) callback();
+    });
+
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (form.dataset && form.dataset.confirm) {
+            e.preventDefault();
+            abrir(form.dataset.confirm, function () {
+                form.submit();
+            });
+        }
+    });
+
+    document.addEventListener('click', function (e) {
+        const link = e.target.closest('a[data-confirm]');
+        if (link) {
+            e.preventDefault();
+            abrir(link.dataset.confirm, function () {
+                window.location.href = link.href;
+            });
+        }
+    });
+})();
+</script>

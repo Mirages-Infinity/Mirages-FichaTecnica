@@ -63,7 +63,7 @@
                             {% if medico.is_active %}{% include 'partials/_icono.html' with icono='equis' %}{% else %}{% include 'partials/_icono.html' with icono='check' %}{% endif %}
                         </button>
                     </form>
-                    <form method="post" action="{% url 'accounts:eliminar_medico' medico.pk %}" class="inline" onsubmit="return confirm('¿Eliminar permanentemente a {{ medico.get_full_name|default:medico.username|escapejs }}? Esta acción no se puede deshacer.');">
+                    <form method="post" action="{% url 'accounts:eliminar_medico' medico.pk %}" class="inline" data-confirm="¿Eliminar permanentemente a {{ medico.get_full_name|default:medico.username }}? Esta acción no se puede deshacer.">
                         {% csrf_token %}
                         <button type="submit" class="icon-btn-danger" title="Eliminar permanentemente">
                             {% include 'partials/_icono.html' with icono='basura' %}

@@ -30,7 +30,7 @@
                     <td class="flex items-center gap-2.5 font-medium text-slate-700">{% include 'partials/_icono.html' with icono='diagnostico' %}{{ d.nombre }}</td>
                     <td><span class="badge badge-navy">{{ d.total_pacientes }}</span></td>
                     <td class="text-right">
-                        <form method="post" action="{% url 'pacientes:eliminar_diagnostico' d.pk %}" onsubmit="return confirm('¿Eliminar este diagnóstico del catálogo?');">
+                        <form method="post" action="{% url 'pacientes:eliminar_diagnostico' d.pk %}" data-confirm="¿Eliminar el diagnóstico {{ d.nombre }} del catálogo? Esta acción no se puede deshacer.">
                             {% csrf_token %}
                             <button type="submit" class="icon-btn-danger">{% include 'partials/_icono.html' with icono='basura' %}</button>
                         </form>

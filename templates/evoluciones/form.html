@@ -55,7 +55,7 @@
                         <a href="{{ adj.archivo.url }}" target="_blank" class="flex items-center gap-1.5 hover:text-tea-navy">
                             {% include 'partials/_icono.html' with icono='documento' %} {{ adj.nombre_original|truncatechars:22 }}
                         </a>
-                        <a href="{% url 'evoluciones:eliminar_adjunto' adj.pk %}" onclick="return confirm('¿Eliminar este archivo?');" class="text-slate-300 hover:text-tea-coral">{% include 'partials/_icono.html' with icono='basura' %}</a>
+                        <a href="{% url 'evoluciones:eliminar_adjunto' adj.pk %}" data-confirm="¿Eliminar este archivo adjunto? Esta acción no se puede deshacer." class="text-slate-300 hover:text-tea-coral">{% include 'partials/_icono.html' with icono='basura' %}</a>
                     </div>
                     {% endfor %}
                 </div>

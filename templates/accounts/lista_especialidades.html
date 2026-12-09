@@ -45,7 +45,7 @@
                     </td>
                     <td class="text-right whitespace-nowrap">
                         <a href="{% url 'accounts:editar_especialidad' e.pk %}" class="icon-btn">{% include 'partials/_icono.html' with icono='editar' %}</a>
-                        <form method="post" action="{% url 'accounts:eliminar_especialidad' e.pk %}" class="inline" onsubmit="return confirm('¿Eliminar la especialidad {{ e.nombre|escapejs }}?{% if e.total_profesionales %} {{ e.total_profesionales }} profesional(es) quedarán sin especialidad asignada.{% endif %} Esta acción no se puede deshacer.');">
+                        <form method="post" action="{% url 'accounts:eliminar_especialidad' e.pk %}" class="inline" data-confirm="¿Eliminar la especialidad {{ e.nombre }}?{% if e.total_profesionales %} {{ e.total_profesionales }} profesional(es) quedarán sin especialidad asignada.{% endif %} Esta acción no se puede deshacer.">
                             {% csrf_token %}
                             <button type="submit" class="icon-btn-danger">{% include 'partials/_icono.html' with icono='basura' %}</button>
                         </form>

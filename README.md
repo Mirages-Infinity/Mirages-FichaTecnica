@@ -18,12 +18,16 @@ venv\Scripts\python manage.py runserver
 
 Luego abrir `http://127.0.0.1:8000/` en el navegador.
 
-### Usuario administrador de prueba
+### Inicio de sesión
 
-- Usuario: `admin`
-- Contraseña: `CentroTEA2024!`
+El usuario para ingresar a la plataforma es el **RUT** de cada persona (admin o médico), no un nombre de usuario. El campo lo formatea automáticamente mientras se escribe (puntos y guión).
 
-**Importante:** cambiar esta contraseña por una propia ni bien lo usen (desde el ícono de usuario no hay esa opción aún para el admin; se puede cambiar por línea de comandos con `venv\Scripts\python manage.py changepassword admin`, o crear un nuevo administrador y desactivar este).
+### Usuario administrador
+
+- RUT: `19.845.347-1`
+- Contraseña: `admin123`
+
+**Importante:** esta contraseña es la inicial. Cualquier usuario (admin o médico) puede cambiar su propia contraseña en cualquier momento desde "Cambiar contraseña" en el menú lateral.
 
 Todo el uso diario (crear médicos, pacientes, agendar citas, etc.) se hace **dentro de la plataforma**, no en `/admin/`. El panel `/admin/` de Django queda solo como respaldo técnico para un desarrollador.
 
@@ -31,7 +35,7 @@ Todo el uso diario (crear médicos, pacientes, agendar citas, etc.) se hace **de
 
 Para que puedan explorar la plataforma ya hay cargado:
 - 4 especialidades (Terapia Ocupacional, Fonoaudiología, Educación Diferencial, Psicología)
-- 2 profesionales de prueba (`mjsoto`, `crojas`)
+- 2 profesionales de prueba (RUT `22.222.222-2` y `33.333.333-3`, contraseña `Temporal123*`)
 - 1 paciente de prueba con una ficha de evolución y un archivo adjunto
 - 1 diagnóstico de catálogo
 

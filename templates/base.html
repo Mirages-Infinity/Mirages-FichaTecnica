@@ -68,7 +68,11 @@
                     <p class="truncate text-xs text-slate-400">{{ user.get_rol_display }}</p>
                 </div>
             </div>
-            <form action="{% url 'accounts:logout' %}" method="post" class="mt-2">
+            <a href="{% url 'accounts:cambiar_password' %}" class="nav-link w-full">
+                {% include 'partials/_icono.html' with icono='llave' %}
+                Cambiar contraseña
+            </a>
+            <form action="{% url 'accounts:logout' %}" method="post">
                 {% csrf_token %}
                 <button type="submit" class="nav-link w-full text-slate-400 hover:bg-tea-coral/10 hover:text-tea-coral">
                     {% include 'partials/_icono.html' with icono='salir' %}
@@ -116,6 +120,17 @@
     </div>
     {% block contenido_publico %}{% endblock %}
 {% endif %}
+<script>
+    document.addEventListener('input', function (e) {
+        if (!e.target.matches('[data-rut]')) return;
+        let valor = e.target.value.replace(/[^0-9kK]/g, '').toUpperCase().slice(0, 9);
+        if (valor.length > 1) {
+            const cuerpo = valor.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            valor = `${cuerpo}-${valor.slice(-1)}`;
+        }
+        e.target.value = valor;
+    });
+</script>
 {% block extra_scripts %}{% endblock %}
 </body>
 </html>

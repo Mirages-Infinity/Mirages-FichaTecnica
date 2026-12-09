@@ -1,5 +1,7 @@
 from django import forms
 
+from core.rut import formatear_rut, rut_valido
+
 from .models import Diagnostico, Paciente
 
 CAMPO_CLASES = "input-field"
@@ -28,7 +30,7 @@ class PacienteForm(forms.ModelForm):
         ]
         widgets = {
             "nombre_completo": forms.TextInput(attrs={"class": CAMPO_CLASES, "placeholder": "Nombre completo"}),
-            "rut": forms.TextInput(attrs={"class": CAMPO_CLASES, "placeholder": "12.345.678-9"}),
+            "rut": forms.TextInput(attrs={"class": CAMPO_CLASES, "data-rut": "1", "placeholder": "12.345.678-9", "maxlength": "12"}),
             "diagnosticos": forms.CheckboxSelectMultiple,
             "nombre_cuidador": forms.TextInput(attrs={"class": CAMPO_CLASES}),
             "telefono_cuidador": forms.TextInput(attrs={"class": CAMPO_CLASES, "placeholder": "+56 9 1234 5678"}),
@@ -37,6 +39,12 @@ class PacienteForm(forms.ModelForm):
             "establecimiento_educacional": forms.TextInput(attrs={"class": CAMPO_CLASES}),
             "observaciones_generales": forms.Textarea(attrs={"class": CAMPO_CLASES, "rows": 4}),
         }
+
+    def clean_rut(self):
+        valor = self.cleaned_data.get("rut", "")
+        if not rut_valido(valor):
+            raise forms.ValidationError("Ingresa un RUT válido, ej: 12.345.678-9.")
+        return formatear_rut(valor)
 
 
 class DiagnosticoForm(forms.ModelForm):

@@ -16,16 +16,24 @@
     <form method="post" class="card overflow-hidden">
         {% csrf_token %}
 
+        {% if form.non_field_errors %}
+        <div class="mx-5 mt-5 flex items-center gap-2.5 rounded-xl border border-tea-coral/25 bg-tea-coral/5 px-4 py-3 text-sm text-rose-700">
+            {% include 'partials/_icono.html' with icono='equis' %}{{ form.non_field_errors|join:", " }}
+        </div>
+        {% endif %}
+
         <div class="form-section">
             <p class="form-section-title">{% include 'partials/_icono.html' with icono='pacientes' %} Datos del paciente</p>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <label class="label-field">Nombre completo</label>
                     {{ form.nombre_completo }}
+                    {% if form.nombre_completo.errors %}<p class="mt-1.5 text-sm text-tea-coral">{{ form.nombre_completo.errors|join:", " }}</p>{% endif %}
                 </div>
                 <div>
                     <label class="label-field">RUT</label>
                     {{ form.rut }}
+                    {% if form.rut.errors %}<p class="mt-1.5 text-sm text-tea-coral">{{ form.rut.errors|join:", " }}</p>{% endif %}
                 </div>
                 <div>
                     <label class="label-field">Fecha de nacimiento</label>

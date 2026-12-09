@@ -1,20 +1,27 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 
+from core.rut import formatear_rut, rut_valido
+
 from .models import Especialidad, Usuario
 
 CAMPO_CLASES = "input-field"
+ATRIBUTOS_RUT = {"data-rut": "1", "placeholder": "12.345.678-9", "maxlength": "12", "inputmode": "text"}
 
 
 class LoginForm(AuthenticationForm):
     username = forms.CharField(
-        label="Usuario",
-        widget=forms.TextInput(attrs={"class": CAMPO_CLASES, "autofocus": True, "placeholder": "Usuario"}),
+        label="RUT",
+        widget=forms.TextInput(attrs={"class": CAMPO_CLASES, "autofocus": True, **ATRIBUTOS_RUT}),
     )
     password = forms.CharField(
         label="Contraseña",
         widget=forms.PasswordInput(attrs={"class": CAMPO_CLASES, "placeholder": "Contraseña"}),
     )
+
+    def clean_username(self):
+        valor = self.cleaned_data.get("username", "")
+        return formatear_rut(valor)
 
 
 class CambiarPasswordForm(PasswordChangeForm):
@@ -53,7 +60,7 @@ class MedicoForm(forms.ModelForm):
             "is_active",
         ]
         widgets = {
-            "username": forms.TextInput(attrs={"class": CAMPO_CLASES, "placeholder": "usuario de acceso"}),
+            "username": forms.TextInput(attrs={"class": CAMPO_CLASES, **ATRIBUTOS_RUT}),
             "first_name": forms.TextInput(attrs={"class": CAMPO_CLASES}),
             "last_name": forms.TextInput(attrs={"class": CAMPO_CLASES}),
             "email": forms.EmailInput(attrs={"class": CAMPO_CLASES}),
@@ -64,7 +71,7 @@ class MedicoForm(forms.ModelForm):
             "especialidad": forms.Select(attrs={"class": CAMPO_CLASES}),
         }
         labels = {
-            "username": "Usuario de acceso",
+            "username": "RUT (se usa para iniciar sesión)",
             "first_name": "Nombres",
             "last_name": "Apellidos",
             "is_active": "Activo (puede iniciar sesión)",
@@ -74,6 +81,12 @@ class MedicoForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["especialidad"].queryset = Especialidad.objects.filter(activa=True)
         self.fields["especialidad"].required = False
+
+    def clean_username(self):
+        valor = self.cleaned_data.get("username", "")
+        if not rut_valido(valor):
+            raise forms.ValidationError("Ingresa un RUT válido, ej: 12.345.678-9.")
+        return formatear_rut(valor)
 
     def save(self, commit=True):
         usuario = super().save(commit=False)

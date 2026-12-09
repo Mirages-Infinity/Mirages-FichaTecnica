@@ -26,13 +26,13 @@
             {% if form.errors %}
             <div class="mb-4 flex items-center gap-2.5 rounded-xl border border-tea-coral/25 bg-tea-coral/5 px-4 py-3 text-sm text-rose-700">
                 {% include 'partials/_icono.html' with icono='equis' %}
-                Usuario o contraseña incorrectos.
+RUT o contraseña incorrectos.
             </div>
             {% endif %}
             <form method="post" class="space-y-4">
                 {% csrf_token %}
                 <div>
-                    <label class="label-field" for="{{ form.username.id_for_label }}">Usuario</label>
+                    <label class="label-field" for="{{ form.username.id_for_label }}">RUT</label>
                     {{ form.username }}
                 </div>
                 <div>

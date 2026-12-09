@@ -37,7 +37,11 @@
         <div class="form-section">
             <p class="form-section-title">{% include 'partials/_icono.html' with icono='llave' %} Acceso a la plataforma</p>
             <div class="grid gap-4 sm:grid-cols-2">
-                <div><label class="label-field">Usuario de acceso</label>{{ form.username }}</div>
+                <div>
+                    <label class="label-field">{{ form.username.label }}</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<p class="mt-1.5 text-sm text-tea-coral">{{ form.username.errors|join:", " }}</p>{% endif %}
+                </div>
                 <div>
                     <label class="label-field">{{ form.password.label }}</label>
                     {{ form.password }}

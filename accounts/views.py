@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.views import LoginView, LogoutView
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
@@ -102,7 +103,7 @@ def eliminar_medico(request, pk):
 
 @admin_requerido
 def lista_especialidades(request):
-    especialidades = Especialidad.objects.all()
+    especialidades = Especialidad.objects.annotate(total_profesionales=Count("profesionales"))
     if request.method == "POST":
         form = EspecialidadForm(request.POST)
         if form.is_valid():
@@ -126,3 +127,13 @@ def editar_especialidad(request, pk):
     else:
         form = EspecialidadForm(instance=especialidad)
     return render(request, "accounts/form_especialidad.html", {"form": form, "especialidad": especialidad})
+
+
+@admin_requerido
+@require_POST
+def eliminar_especialidad(request, pk):
+    especialidad = get_object_or_404(Especialidad, pk=pk)
+    nombre = especialidad.nombre
+    especialidad.delete()
+    messages.success(request, f"Especialidad {nombre} eliminada. Los profesionales que la tenían quedaron sin especialidad asignada.")
+    return redirect("accounts:lista_especialidades")

@@ -26,7 +26,7 @@
     <div class="card table-wrap overflow-hidden">
         <table>
             <thead>
-                <tr><th>Especialidad</th><th>Color</th><th>Estado</th><th></th></tr>
+                <tr><th>Especialidad</th><th>Color</th><th>Profesionales</th><th>Estado</th><th></th></tr>
             </thead>
             <tbody>
                 {% for e in especialidades %}
@@ -38,16 +38,21 @@
                             {{ e.get_color_display }}
                         </span>
                     </td>
+                    <td><span class="badge badge-navy">{{ e.total_profesionales }}</span></td>
                     <td>
                         {% if e.activa %}<span class="badge badge-teal"><span class="badge-dot bg-teal-500"></span>Activa</span>
                         {% else %}<span class="badge badge-slate"><span class="badge-dot bg-slate-400"></span>Inactiva</span>{% endif %}
                     </td>
-                    <td class="text-right">
+                    <td class="text-right whitespace-nowrap">
                         <a href="{% url 'accounts:editar_especialidad' e.pk %}" class="icon-btn">{% include 'partials/_icono.html' with icono='editar' %}</a>
+                        <form method="post" action="{% url 'accounts:eliminar_especialidad' e.pk %}" class="inline" onsubmit="return confirm('¿Eliminar la especialidad {{ e.nombre|escapejs }}?{% if e.total_profesionales %} {{ e.total_profesionales }} profesional(es) quedarán sin especialidad asignada.{% endif %} Esta acción no se puede deshacer.');">
+                            {% csrf_token %}
+                            <button type="submit" class="icon-btn-danger">{% include 'partials/_icono.html' with icono='basura' %}</button>
+                        </form>
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="4">
+                <tr><td colspan="5">
                     <div class="empty-state">
                         <span class="empty-icon">{% include 'partials/_icono.html' with icono='especialidad' %}</span>
                         <p class="text-sm text-slate-400">Aún no hay especialidades.</p>

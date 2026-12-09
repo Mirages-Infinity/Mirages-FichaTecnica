@@ -15,4 +15,5 @@ urlpatterns = [
     path("medicos/<int:pk>/eliminar/", views.eliminar_medico, name="eliminar_medico"),
     path("especialidades/", views.lista_especialidades, name="lista_especialidades"),
     path("especialidades/<int:pk>/editar/", views.editar_especialidad, name="editar_especialidad"),
+    path("especialidades/<int:pk>/eliminar/", views.eliminar_especialidad, name="eliminar_especialidad"),
 ]

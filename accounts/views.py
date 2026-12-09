@@ -3,6 +3,7 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.views.decorators.http import require_POST
 
 from .decorators import admin_requerido
 from .forms import CambiarPasswordForm, EspecialidadForm, LoginForm, MedicoForm
@@ -86,6 +87,16 @@ def alternar_estado_medico(request, pk):
     medico.save(update_fields=["is_active"])
     estado = "activado" if medico.is_active else "desactivado"
     messages.success(request, f"Profesional {estado} correctamente.")
+    return redirect("accounts:lista_medicos")
+
+
+@admin_requerido
+@require_POST
+def eliminar_medico(request, pk):
+    medico = get_object_or_404(Usuario, pk=pk, rol=Usuario.Rol.MEDICO)
+    nombre = medico.get_full_name() or medico.username
+    medico.delete()
+    messages.success(request, f"Profesional {nombre} eliminado permanentemente.")
     return redirect("accounts:lista_medicos")
 
 

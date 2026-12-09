@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_requerido, personal_requerido
 from agenda.models import Cita
@@ -88,6 +89,19 @@ def alternar_estado_paciente(request, pk):
     paciente.save(update_fields=["activo"])
     estado = "activado" if paciente.activo else "dado de baja"
     messages.success(request, f"Paciente {estado} correctamente.")
+    return redirect("pacientes:lista")
+
+
+@admin_requerido
+@require_POST
+def eliminar_paciente(request, pk):
+    paciente = get_object_or_404(Paciente, pk=pk)
+    for evolucion in paciente.evoluciones.all():
+        for adjunto in evolucion.adjuntos.all():
+            adjunto.archivo.delete(save=False)
+    nombre = paciente.nombre_completo
+    paciente.delete()
+    messages.success(request, f"Paciente {nombre} eliminado permanentemente, junto con su historial.")
     return redirect("pacientes:lista")
 
 

@@ -34,7 +34,11 @@
             {% if user.es_admin %}
             <form method="post" action="{% url 'pacientes:alternar_estado' paciente.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="btn-danger">{{ paciente.activo|yesno:"Dar de baja,Reactivar" }}</button>
+                <button type="submit" class="btn-secondary">{{ paciente.activo|yesno:"Dar de baja,Reactivar" }}</button>
+            </form>
+            <form method="post" action="{% url 'pacientes:eliminar' paciente.pk %}" onsubmit="return confirm('¿Eliminar permanentemente a {{ paciente.nombre_completo|escapejs }}? Se borrarán también todas sus citas, evoluciones y archivos adjuntos. Esta acción no se puede deshacer.');">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger">{% include 'partials/_icono.html' with icono='basura' %} Eliminar</button>
             </form>
             {% endif %}
         </div>

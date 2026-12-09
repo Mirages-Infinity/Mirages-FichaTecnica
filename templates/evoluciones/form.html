@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load extras %}
 {% block titulo %}Ficha de evolución · {{ NOMBRE_CENTRO }}{% endblock %}
 {% block encabezado %}Ficha de evolución{% endblock %}
 {% block contenido %}
@@ -20,7 +21,17 @@
             <p class="form-section-title">{% include 'partials/_icono.html' with icono='medicos' %} Atención</p>
             <div>
                 <label class="label-field">Profesional(es) que realizaron la atención</label>
-                {{ form.profesionales }}
+                <div class="grid gap-2.5 sm:grid-cols-2">
+                    {% for checkbox in form.profesionales %}
+                    <label class="chip-toggle group">
+                        {{ checkbox.tag }}
+                        <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ colores_profesionales|get_item:checkbox.data.value }}"></span>
+                        {{ checkbox.choice_label }}
+                        <span class="chip-check">{% include 'partials/_icono.html' with icono='check' %}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.profesionales.errors %}<p class="mt-1.5 text-sm text-tea-coral">{{ form.profesionales.errors|join:", " }}</p>{% endif %}
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div><label class="label-field">Fecha de la sesión</label>{{ form.fecha_atencion }}</div>

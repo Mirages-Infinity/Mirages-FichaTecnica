@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load extras %}
 {% block titulo %}{% if modo == 'crear' %}Agendar cita{% else %}Editar cita{% endif %} · {{ NOMBRE_CENTRO }}{% endblock %}
 {% block encabezado %}{% if modo == 'crear' %}Agendar cita{% else %}Editar cita{% endif %}{% endblock %}
 {% block contenido %}
@@ -24,8 +25,18 @@
             </div>
             <div>
                 <label class="label-field">Profesional(es)</label>
-                {{ form.profesionales }}
+                <div class="grid gap-2.5 sm:grid-cols-2">
+                    {% for checkbox in form.profesionales %}
+                    <label class="chip-toggle group">
+                        {{ checkbox.tag }}
+                        <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {{ colores_profesionales|get_item:checkbox.data.value }}"></span>
+                        {{ checkbox.choice_label }}
+                        <span class="chip-check">{% include 'partials/_icono.html' with icono='check' %}</span>
+                    </label>
+                    {% endfor %}
+                </div>
                 <p class="help-text">{{ form.fields.profesionales.help_text }}</p>
+                {% if form.profesionales.errors %}<p class="mt-1.5 text-sm text-tea-coral">{{ form.profesionales.errors|join:", " }}</p>{% endif %}
             </div>
         </div>
 

@@ -28,7 +28,7 @@ class MultipleFileField(forms.FileField):
 class EvolucionForm(forms.ModelForm):
     profesionales = forms.ModelMultipleChoiceField(
         queryset=Usuario.objects.filter(rol=Usuario.Rol.MEDICO, is_active=True),
-        widget=forms.SelectMultiple(attrs={"class": CAMPO_CLASES, "size": 6}),
+        widget=forms.CheckboxSelectMultiple,
     )
     fecha_atencion = forms.DateField(
         widget=forms.DateInput(attrs={"class": CAMPO_CLASES, "type": "date"}, format="%Y-%m-%d"),

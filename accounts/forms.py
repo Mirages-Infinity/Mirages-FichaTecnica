@@ -81,6 +81,7 @@ class MedicoForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["especialidad"].queryset = Especialidad.objects.filter(activa=True)
         self.fields["especialidad"].required = False
+        self.fields["especialidad"].empty_label = "Sin especialidad asignada"
 
     def clean_username(self):
         valor = self.cleaned_data.get("username", "")

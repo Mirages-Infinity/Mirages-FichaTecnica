@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import personal_requerido
+from accounts.utils import colores_por_profesional
 from agenda.models import Cita
 from pacientes.models import Paciente
 
@@ -50,7 +51,14 @@ def crear_evolucion(request, paciente_pk):
         form = EvolucionForm(initial=inicial)
         archivos_form = AdjuntoForm()
 
-    contexto = {"form": form, "archivos_form": archivos_form, "paciente": paciente, "cita": cita, "modo": "crear"}
+    contexto = {
+        "form": form,
+        "archivos_form": archivos_form,
+        "paciente": paciente,
+        "cita": cita,
+        "modo": "crear",
+        "colores_profesionales": colores_por_profesional(),
+    }
     return render(request, "evoluciones/form.html", contexto)
 
 
@@ -79,6 +87,7 @@ def editar_evolucion(request, pk):
         "paciente": evolucion.paciente,
         "evolucion": evolucion,
         "modo": "editar",
+        "colores_profesionales": colores_por_profesional(),
     }
     return render(request, "evoluciones/form.html", contexto)
 

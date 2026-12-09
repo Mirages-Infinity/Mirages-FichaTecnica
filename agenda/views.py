@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import personal_requerido
 from accounts.models import Usuario
+from accounts.utils import colores_por_profesional
 
 from .forms import CitaForm
 from .models import Cita
@@ -89,7 +90,8 @@ def crear_cita(request):
     else:
         inicial = {"fecha": fecha_inicial} if fecha_inicial else {}
         form = CitaForm(initial=inicial)
-    return render(request, "agenda/form_cita.html", {"form": form, "modo": "crear"})
+    contexto = {"form": form, "modo": "crear", "colores_profesionales": colores_por_profesional()}
+    return render(request, "agenda/form_cita.html", contexto)
 
 
 @personal_requerido
@@ -103,7 +105,8 @@ def editar_cita(request, pk):
             return redirect("agenda:calendario")
     else:
         form = CitaForm(instance=cita)
-    return render(request, "agenda/form_cita.html", {"form": form, "modo": "editar", "cita": cita})
+    contexto = {"form": form, "modo": "editar", "cita": cita, "colores_profesionales": colores_por_profesional()}
+    return render(request, "agenda/form_cita.html", contexto)
 
 
 @personal_requerido

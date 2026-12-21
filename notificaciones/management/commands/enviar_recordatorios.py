@@ -1,5 +1,6 @@
 """Busca citas dentro de las próximas N horas (WHATSAPP_HORAS_ANTES_RECORDATORIO)
-que todavía no tengan un recordatorio creado, y envía (o simula) el mensaje.
+cuyos pacientes todavía no tengan un recordatorio creado, y envía (o simula) el
+mensaje a cada cuidador/a (una cita grupal genera un recordatorio por niño).
 
 Modo de uso:
     python manage.py enviar_recordatorios
@@ -15,7 +16,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from agenda.models import Cita
+from agenda.models import AsistenciaCita, EstadoAsistencia
 from notificaciones.backends import enviar_recordatorio
 from notificaciones.models import RecordatorioWhatsApp
 
@@ -28,34 +29,42 @@ class Command(BaseCommand):
         ahora = timezone.localtime()
         limite = ahora + timedelta(hours=horas)
 
-        citas = Cita.objects.filter(
-            fecha__gte=ahora.date(),
-            fecha__lte=limite.date(),
-            estado_asistencia=Cita.EstadoAsistencia.PENDIENTE,
-        ).exclude(recordatorios__isnull=False)
+        asistencias = (
+            AsistenciaCita.objects.filter(
+                cita__fecha__gte=ahora.date(),
+                cita__fecha__lte=limite.date(),
+                estado_asistencia=EstadoAsistencia.PENDIENTE,
+            )
+            .select_related("cita", "paciente")
+            .prefetch_related("cita__profesionales")
+        )
 
         enviados = 0
-        for cita in citas:
-            inicio = timezone.make_aware(
-                timezone.datetime.combine(cita.fecha, cita.hora_inicio)
-            )
+        for asistencia in asistencias:
+            cita = asistencia.cita
+            paciente = asistencia.paciente
+
+            if RecordatorioWhatsApp.objects.filter(cita=cita, paciente=paciente).exists():
+                continue
+
+            inicio = timezone.make_aware(timezone.datetime.combine(cita.fecha, cita.hora_inicio))
             if not (ahora <= inicio <= limite):
                 continue
 
-            telefono = cita.paciente.telefono_cuidador
+            telefono = paciente.telefono_cuidador
             if not telefono:
                 continue
 
             profesionales = ", ".join(p.get_full_name() or p.username for p in cita.profesionales.all())
             mensaje = (
-                f"Hola {cita.paciente.nombre_cuidador}, le recordamos la cita de "
-                f"{cita.paciente.nombre_completo} el {cita.fecha.strftime('%d-%m-%Y')} "
+                f"Hola {paciente.nombre_cuidador}, le recordamos la cita de "
+                f"{paciente.nombre_completo} el {cita.fecha.strftime('%d-%m-%Y')} "
                 f"a las {cita.hora_inicio.strftime('%H:%M')} con {profesionales}. "
                 f"Responda CONFIRMO para confirmar su asistencia."
             )
 
             recordatorio = RecordatorioWhatsApp.objects.create(
-                cita=cita, telefono_destino=telefono, mensaje=mensaje
+                cita=cita, paciente=paciente, telefono_destino=telefono, mensaje=mensaje
             )
             enviar_recordatorio(recordatorio)
             enviados += 1

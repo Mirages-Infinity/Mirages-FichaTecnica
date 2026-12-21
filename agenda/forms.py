@@ -8,17 +8,12 @@ from .models import Cita
 CAMPO_CLASES = "input-field"
 
 
-class PacienteChoiceField(forms.ModelChoiceField):
-    def label_from_instance(self, obj):
-        return f"{obj.nombre_completo} ({obj.rut})"
-
-
 class CitaForm(forms.ModelForm):
-    paciente = PacienteChoiceField(
+    pacientes = forms.ModelMultipleChoiceField(
         queryset=Paciente.objects.filter(activo=True),
-        widget=forms.Select(attrs={"class": CAMPO_CLASES}),
-        empty_label="Selecciona un paciente...",
-        label="Paciente",
+        widget=forms.CheckboxSelectMultiple,
+        label="Paciente(s)",
+        help_text="Selecciona uno para una sesión individual, o varios para una sesión grupal.",
     )
     profesionales = forms.ModelMultipleChoiceField(
         queryset=Usuario.objects.filter(rol=Usuario.Rol.MEDICO, is_active=True),
@@ -40,7 +35,7 @@ class CitaForm(forms.ModelForm):
 
     class Meta:
         model = Cita
-        fields = ["paciente", "profesionales", "fecha", "hora_inicio", "hora_fin", "lugar", "notas"]
+        fields = ["pacientes", "profesionales", "fecha", "hora_inicio", "hora_fin", "lugar", "notas"]
         widgets = {
             "lugar": forms.Select(attrs={"class": CAMPO_CLASES}),
             "notas": forms.TextInput(attrs={"class": CAMPO_CLASES, "placeholder": "Notas breves (opcional)"}),

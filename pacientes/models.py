@@ -23,12 +23,27 @@ class Paciente(models.Model):
         EN_INTERVENCION = "EN_INTERVENCION", "En intervención"
         EN_SEGUIMIENTO = "EN_SEGUIMIENTO", "En seguimiento"
 
+    class GradoTDAH(models.TextChoices):
+        I = "I", "Grado I"
+        II = "II", "Grado II"
+        III = "III", "Grado III"
+
     nombre_completo = models.CharField(max_length=180)
     rut = models.CharField(max_length=15, unique=True, help_text="Ej: 12.345.678-9")
     fecha_nacimiento = models.DateField()
     diagnosticos = models.ManyToManyField(Diagnostico, blank=True, related_name="pacientes")
+    grado_tdah = models.CharField(
+        max_length=3,
+        choices=GradoTDAH.choices,
+        blank=True,
+        verbose_name="Grado de TDAH",
+        help_text="Solo si el diagnóstico incluye TDAH.",
+    )
 
     nombre_cuidador = models.CharField(max_length=180, verbose_name="Nombre del cuidador/a responsable")
+    rut_cuidador = models.CharField(
+        max_length=15, blank=True, verbose_name="RUT del cuidador/a", help_text="Ej: 12.345.678-9"
+    )
     telefono_cuidador = models.CharField(
         max_length=20,
         verbose_name="Teléfono de contacto (WhatsApp)",

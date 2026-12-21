@@ -58,7 +58,7 @@
             {% for item in reporte_pacientes %}
             <div>
                 <div class="mb-1.5 flex items-center justify-between gap-3 text-sm">
-                    <span class="truncate font-medium text-slate-700">{{ item.paciente }}</span>
+                    <a href="{% url 'pacientes:detalle' item.paciente_id %}" class="truncate font-medium text-slate-700 hover:text-tea-navy hover:underline">{{ item.paciente }}</a>
                     <span class="shrink-0 text-xs text-slate-400">{{ item.asistidas }}/{{ item.total }} · <span class="font-semibold text-slate-600">{{ item.porcentaje }}%</span></span>
                 </div>
                 <div class="progress-track">

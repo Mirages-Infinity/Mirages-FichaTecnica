@@ -18,10 +18,20 @@
         {% csrf_token %}
 
         <div class="form-section">
-            <p class="form-section-title">{% include 'partials/_icono.html' with icono='pacientes' %} Paciente y profesionales</p>
+            <p class="form-section-title">{% include 'partials/_icono.html' with icono='pacientes' %} Paciente(s) y profesionales</p>
             <div>
-                <label class="label-field">Paciente</label>
-                {{ form.paciente }}
+                <label class="label-field">Paciente(s)</label>
+                <div class="grid gap-2.5 sm:grid-cols-2">
+                    {% for checkbox in form.pacientes %}
+                    <label class="chip-toggle group">
+                        {{ checkbox.tag }}
+                        {{ checkbox.choice_label }}
+                        <span class="chip-check">{% include 'partials/_icono.html' with icono='check' %}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <p class="help-text">{{ form.fields.pacientes.help_text }}</p>
+                {% if form.pacientes.errors %}<p class="mt-1.5 text-sm text-tea-coral">{{ form.pacientes.errors|join:", " }}</p>{% endif %}
             </div>
             <div>
                 <label class="label-field">Profesional(es)</label>

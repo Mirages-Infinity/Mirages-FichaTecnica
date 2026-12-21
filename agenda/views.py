@@ -10,23 +10,27 @@ from accounts.models import Usuario
 from accounts.utils import colores_por_profesional
 
 from .forms import CitaForm
-from .models import Cita
+from .models import AsistenciaCita, Cita, EstadoAsistencia
 
 
 @personal_requerido
 def calendario(request):
     profesionales = Usuario.objects.filter(rol=Usuario.Rol.MEDICO, is_active=True).order_by("first_name")
+    profesional_seleccionado = request.GET.get("profesional")
+    if profesional_seleccionado is None and request.user.es_medico:
+        # Al entrar por primera vez, cada médico ve su propia agenda (puede cambiar el filtro libremente).
+        profesional_seleccionado = str(request.user.pk)
     contexto = {
         "profesionales": profesionales,
-        "profesional_seleccionado": request.GET.get("profesional", ""),
+        "profesional_seleccionado": profesional_seleccionado or "",
     }
     return render(request, "agenda/calendario.html", contexto)
 
 
 @personal_requerido
 def eventos_json(request):
-    citas = Cita.objects.select_related("paciente").prefetch_related(
-        "profesionales", "profesionales__especialidad"
+    citas = Cita.objects.prefetch_related(
+        "pacientes", "profesionales", "profesionales__especialidad", "asistencias"
     )
 
     inicio = request.GET.get("start")
@@ -41,7 +45,7 @@ def eventos_json(request):
         citas = citas.filter(profesionales__id=profesional_id)
 
     eventos = []
-    for cita in citas:
+    for cita in citas.distinct():
         profesionales = list(cita.profesionales.all())
         colores = []
         for p in profesionales:
@@ -51,24 +55,42 @@ def eventos_json(request):
             colores = ["#145785"]
 
         nombres_profesionales = ", ".join(p.get_full_name() or p.username for p in profesionales)
+        asistencias = {a.paciente_id: a for a in cita.asistencias.all()}
+        pacientes_info = []
+        for paciente in cita.pacientes.all():
+            asistencia = asistencias.get(paciente.id)
+            pacientes_info.append(
+                {
+                    "id": paciente.id,
+                    "nombre": paciente.nombre_completo,
+                    "estado": asistencia.get_estado_asistencia_display() if asistencia else "Pendiente",
+                    "estadoCodigo": asistencia.estado_asistencia if asistencia else EstadoAsistencia.PENDIENTE,
+                    "confirmado": asistencia.confirmado_por_cuidador if asistencia else False,
+                }
+            )
+
+        es_grupal = len(pacientes_info) > 1
+        if not pacientes_info:
+            titulo = "(sin pacientes)"
+        elif es_grupal:
+            titulo = f"Grupal ({len(pacientes_info)} niños)"
+        else:
+            titulo = pacientes_info[0]["nombre"]
 
         eventos.append(
             {
                 "id": cita.id,
-                "title": f"{cita.paciente.nombre_completo}",
+                "title": titulo,
                 "start": f"{cita.fecha}T{cita.hora_inicio}",
                 "end": f"{cita.fecha}T{cita.hora_fin}",
                 "url": f"/agenda/citas/{cita.id}/editar/",
                 "extendedProps": {
-                    "pacienteId": cita.paciente_id,
-                    "paciente": cita.paciente.nombre_completo,
+                    "pacientes": pacientes_info,
+                    "esGrupal": es_grupal,
                     "profesionales": nombres_profesionales,
-                    "estado": cita.get_estado_asistencia_display(),
-                    "estadoCodigo": cita.estado_asistencia,
                     "lugar": cita.get_lugar_display(),
                     "esDupla": len(colores) > 1,
                     "colores": colores,
-                    "confirmado": cita.confirmado_por_cuidador,
                 },
             }
         )
@@ -78,6 +100,7 @@ def eventos_json(request):
 @personal_requerido
 def crear_cita(request):
     fecha_inicial = request.GET.get("fecha", "")
+    paciente_inicial = request.GET.get("paciente", "")
     if request.method == "POST":
         form = CitaForm(request.POST)
         if form.is_valid():
@@ -88,7 +111,11 @@ def crear_cita(request):
             messages.success(request, "Cita agendada correctamente.")
             return redirect("agenda:calendario")
     else:
-        inicial = {"fecha": fecha_inicial} if fecha_inicial else {}
+        inicial = {}
+        if fecha_inicial:
+            inicial["fecha"] = fecha_inicial
+        if paciente_inicial:
+            inicial["pacientes"] = [paciente_inicial]
         form = CitaForm(initial=inicial)
     contexto = {"form": form, "modo": "crear", "colores_profesionales": colores_por_profesional()}
     return render(request, "agenda/form_cita.html", contexto)
@@ -121,13 +148,16 @@ def eliminar_cita(request, pk):
 @personal_requerido
 @require_POST
 def cambiar_estado_asistencia(request, pk):
-    cita = get_object_or_404(Cita, pk=pk)
     estado = request.POST.get("estado")
-    if estado in dict(Cita.EstadoAsistencia.choices):
-        cita.estado_asistencia = estado
-        cita.save(update_fields=["estado_asistencia"])
-        return JsonResponse({"ok": True, "estado": cita.get_estado_asistencia_display()})
-    return JsonResponse({"ok": False, "error": "Estado inválido"}, status=400)
+    paciente_id = request.POST.get("paciente_id")
+    if estado not in dict(EstadoAsistencia.choices):
+        return JsonResponse({"ok": False, "error": "Estado inválido"}, status=400)
+    asistencia = get_object_or_404(AsistenciaCita, cita_id=pk, paciente_id=paciente_id)
+    asistencia.estado_asistencia = estado
+    asistencia.save(update_fields=["estado_asistencia"])
+    return JsonResponse(
+        {"ok": True, "estado": asistencia.get_estado_asistencia_display(), "pacienteId": asistencia.paciente_id}
+    )
 
 
 @personal_requerido
@@ -139,37 +169,39 @@ def reportes(request):
     except ValueError:
         anio, mes = hoy.year, hoy.month
 
-    citas_mes = Cita.objects.filter(fecha__year=anio, fecha__month=mes)
-    total_global = citas_mes.exclude(estado_asistencia=Cita.EstadoAsistencia.PENDIENTE).count()
-    asistidas_global = citas_mes.filter(estado_asistencia=Cita.EstadoAsistencia.ASISTIO).count()
+    asistencias_mes = AsistenciaCita.objects.filter(
+        cita__fecha__year=anio, cita__fecha__month=mes
+    ).select_related("paciente").prefetch_related("cita__profesionales")
+
+    total_global = asistencias_mes.exclude(estado_asistencia=EstadoAsistencia.PENDIENTE).count()
+    asistidas_global = asistencias_mes.filter(estado_asistencia=EstadoAsistencia.ASISTIO).count()
     porcentaje_global = round((asistidas_global / total_global) * 100, 1) if total_global else None
 
     por_paciente = {}
-    for cita in citas_mes.select_related("paciente"):
-        if cita.estado_asistencia == Cita.EstadoAsistencia.PENDIENTE:
+    por_profesional = {}
+    for asistencia in asistencias_mes:
+        if asistencia.estado_asistencia == EstadoAsistencia.PENDIENTE:
             continue
         datos = por_paciente.setdefault(
-            cita.paciente.nombre_completo, {"total": 0, "asistidas": 0}
+            asistencia.paciente_id, {"nombre": asistencia.paciente.nombre_completo, "total": 0, "asistidas": 0}
         )
         datos["total"] += 1
-        if cita.estado_asistencia == Cita.EstadoAsistencia.ASISTIO:
+        if asistencia.estado_asistencia == EstadoAsistencia.ASISTIO:
             datos["asistidas"] += 1
+            for prof in asistencia.cita.profesionales.all():
+                nombre = prof.get_full_name() or prof.username
+                por_profesional[nombre] = por_profesional.get(nombre, 0) + 1
 
     reporte_pacientes = [
         {
-            "paciente": nombre,
+            "paciente_id": paciente_id,
+            "paciente": d["nombre"],
             "total": d["total"],
             "asistidas": d["asistidas"],
             "porcentaje": round((d["asistidas"] / d["total"]) * 100, 1) if d["total"] else 0,
         }
-        for nombre, d in sorted(por_paciente.items())
+        for paciente_id, d in sorted(por_paciente.items(), key=lambda item: item[1]["nombre"])
     ]
-
-    por_profesional = {}
-    for cita in citas_mes.filter(estado_asistencia=Cita.EstadoAsistencia.ASISTIO).prefetch_related("profesionales"):
-        for prof in cita.profesionales.all():
-            nombre = prof.get_full_name() or prof.username
-            por_profesional[nombre] = por_profesional.get(nombre, 0) + 1
 
     reporte_profesionales = sorted(por_profesional.items())
 

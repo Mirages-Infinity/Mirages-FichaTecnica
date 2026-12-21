@@ -1,6 +1,7 @@
 from django.db import models
 
 from agenda.models import Cita
+from pacientes.models import Paciente
 
 
 class RecordatorioWhatsApp(models.Model):
@@ -12,6 +13,9 @@ class RecordatorioWhatsApp(models.Model):
         CONFIRMADO = "CONFIRMADO", "Confirmado por cuidador"
 
     cita = models.ForeignKey(Cita, on_delete=models.CASCADE, related_name="recordatorios")
+    paciente = models.ForeignKey(
+        Paciente, null=True, on_delete=models.CASCADE, related_name="recordatorios_whatsapp"
+    )
     telefono_destino = models.CharField(max_length=20)
     mensaje = models.TextField()
     estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.PENDIENTE)

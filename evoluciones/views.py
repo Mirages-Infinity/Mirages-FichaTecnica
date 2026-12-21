@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import personal_requerido
 from accounts.utils import colores_por_profesional
-from agenda.models import Cita
+from agenda.models import AsistenciaCita, Cita, EstadoAsistencia
 from pacientes.models import Paciente
 
 from .forms import AdjuntoForm, EvolucionForm
@@ -35,8 +35,9 @@ def crear_evolucion(request, paciente_pk):
                 Adjunto.objects.create(evolucion=evolucion, archivo=archivo, subido_por=request.user)
 
             if cita:
-                cita.estado_asistencia = Cita.EstadoAsistencia.ASISTIO
-                cita.save(update_fields=["estado_asistencia"])
+                AsistenciaCita.objects.filter(cita=cita, paciente=paciente).update(
+                    estado_asistencia=EstadoAsistencia.ASISTIO
+                )
 
             messages.success(request, "Ficha de evolución registrada correctamente.")
             return redirect("pacientes:detalle", pk=paciente.pk)

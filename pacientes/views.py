@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_requerido, personal_requerido
-from agenda.models import Cita
+from agenda.models import AsistenciaCita, EstadoAsistencia
 
 from .forms import DiagnosticoForm, PacienteForm
 from .models import Diagnostico, Paciente
@@ -64,16 +64,25 @@ def editar_paciente(request, pk):
 @personal_requerido
 def detalle_paciente(request, pk):
     paciente = get_object_or_404(Paciente, pk=pk)
-    citas = paciente.citas.select_related().prefetch_related("profesionales").order_by("-fecha", "-hora_inicio")
+    asistencias = (
+        AsistenciaCita.objects.filter(paciente=paciente)
+        .select_related("cita")
+        .prefetch_related("cita__profesionales", "cita__pacientes")
+        .order_by("-cita__fecha", "-cita__hora_inicio")
+    )
     evoluciones = paciente.evoluciones.select_related().prefetch_related("profesionales", "adjuntos").all()
 
-    total_citas = citas.exclude(estado_asistencia=Cita.EstadoAsistencia.PENDIENTE).count()
-    asistidas = citas.filter(estado_asistencia=Cita.EstadoAsistencia.ASISTIO).count()
+    total_citas = asistencias.exclude(estado_asistencia=EstadoAsistencia.PENDIENTE).count()
+    asistidas = asistencias.filter(estado_asistencia=EstadoAsistencia.ASISTIO).count()
     porcentaje_asistencia = round((asistidas / total_citas) * 100, 1) if total_citas else None
+
+    asistencias = list(asistencias[:20])
+    for asistencia in asistencias:
+        asistencia.tiene_evolucion = asistencia.cita.tiene_evolucion_de(paciente)
 
     contexto = {
         "paciente": paciente,
-        "citas": citas[:20],
+        "asistencias": asistencias,
         "evoluciones": evoluciones,
         "total_citas": total_citas,
         "asistidas": asistidas,

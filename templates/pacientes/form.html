@@ -69,6 +69,11 @@
             {% else %}
             <p class="help-text mt-0">Aún no hay diagnósticos en el catálogo. Un administrador puede agregarlos desde "Diagnósticos".</p>
             {% endif %}
+            <div class="max-w-xs">
+                <label class="label-field">Grado de TDAH</label>
+                {{ form.grado_tdah }}
+                <p class="help-text">Solo si el diagnóstico incluye TDAH.</p>
+            </div>
         </div>
 
         <div class="form-section">
@@ -79,6 +84,11 @@
                     {{ form.nombre_cuidador }}
                 </div>
                 <div>
+                    <label class="label-field">RUT del cuidador/a</label>
+                    {{ form.rut_cuidador }}
+                    {% if form.rut_cuidador.errors %}<p class="mt-1.5 text-sm text-tea-coral">{{ form.rut_cuidador.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div class="sm:col-span-2">
                     <label class="label-field">{% include 'partials/_icono.html' with icono='whatsapp' %} Teléfono de contacto (WhatsApp)</label>
                     {{ form.telefono_cuidador }}
                 </div>

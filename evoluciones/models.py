@@ -18,8 +18,8 @@ class Evolucion(models.Model):
         OTRO = "OTRO", "Otro"
 
     paciente = models.ForeignKey(Paciente, on_delete=models.CASCADE, related_name="evoluciones")
-    cita = models.OneToOneField(
-        Cita, null=True, blank=True, on_delete=models.SET_NULL, related_name="evolucion"
+    cita = models.ForeignKey(
+        Cita, null=True, blank=True, on_delete=models.SET_NULL, related_name="evoluciones_sesion"
     )
     profesionales = models.ManyToManyField(
         settings.AUTH_USER_MODEL, related_name="evoluciones", limit_choices_to={"rol": "MEDICO"}

@@ -4,8 +4,11 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from core.deploy import deploy_webhook
+
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("deploy/webhook/", deploy_webhook, name="deploy_webhook"),
     path("", RedirectView.as_view(pattern_name="core:panel", permanent=False)),
     path("panel/", include("core.urls")),
     path("cuentas/", include("accounts.urls")),

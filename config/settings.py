@@ -153,3 +153,10 @@ META_WHATSAPP_TOKEN = os.environ.get("META_WHATSAPP_TOKEN", "")
 META_WHATSAPP_PHONE_ID = os.environ.get("META_WHATSAPP_PHONE_ID", "")
 
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+
+# Despliegue automático (webhook de GitHub -> git pull + reload en PythonAnywhere)
+GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "")
+PYTHONANYWHERE_API_TOKEN = os.environ.get("PYTHONANYWHERE_API_TOKEN", "")
+PYTHONANYWHERE_USERNAME = os.environ.get("PYTHONANYWHERE_USERNAME", "")
+PYTHONANYWHERE_DOMAIN = os.environ.get("PYTHONANYWHERE_DOMAIN", "")

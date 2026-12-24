@@ -157,6 +157,5 @@ EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 # Despliegue automático (webhook de GitHub -> git pull + reload en PythonAnywhere)
 GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "")
-PYTHONANYWHERE_API_TOKEN = os.environ.get("PYTHONANYWHERE_API_TOKEN", "")
-PYTHONANYWHERE_USERNAME = os.environ.get("PYTHONANYWHERE_USERNAME", "")
-PYTHONANYWHERE_DOMAIN = os.environ.get("PYTHONANYWHERE_DOMAIN", "")
+DEPLOY_PYTHON = os.environ.get("DEPLOY_PYTHON", "")
+PYTHONANYWHERE_WSGI_FILE = os.environ.get("PYTHONANYWHERE_WSGI_FILE", "")

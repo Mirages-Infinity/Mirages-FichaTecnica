@@ -1,11 +1,17 @@
 """Webhook para despliegue automático: GitHub llama a esta vista en cada
 push a main, y el servidor actualiza su propio código (git pull),
-aplica migraciones, recolecta estáticos y se recarga a sí mismo."""
+aplica migraciones, recolecta estáticos y se recarga a sí mismo
+(tocando el archivo WSGI, que PythonAnywhere vigila para reiniciar la app).
+
+Nota: no se usa la API de recarga de PythonAnywhere porque, en la cuenta
+gratuita, las apps web solo pueden salir a una lista blanca de dominios que
+no incluye pythonanywhere.com, así que esa llamada siempre responde 403
+cuando se hace desde dentro de la propia app."""
 
 import hashlib
 import hmac
 import subprocess
-import sys
+from pathlib import Path
 
 from django.conf import settings
 from django.http import HttpResponse, HttpResponseForbidden
@@ -35,22 +41,19 @@ def deploy_webhook(request):
     if not _firma_valida(request):
         return HttpResponseForbidden("Firma invalida")
 
+    python = getattr(settings, "DEPLOY_PYTHON", "") or "python3"
+
     salida = []
     salida.append(_ejecutar("git", "pull", "origin", "main"))
-    salida.append(_ejecutar(sys.executable, "manage.py", "migrate", "--noinput"))
-    salida.append(_ejecutar(sys.executable, "manage.py", "collectstatic", "--noinput"))
+    salida.append(_ejecutar(python, "manage.py", "migrate", "--noinput"))
+    salida.append(_ejecutar(python, "manage.py", "collectstatic", "--noinput"))
 
-    token = getattr(settings, "PYTHONANYWHERE_API_TOKEN", "")
-    usuario = getattr(settings, "PYTHONANYWHERE_USERNAME", "")
-    dominio = getattr(settings, "PYTHONANYWHERE_DOMAIN", "")
-    if token and usuario and dominio:
-        import requests
-
-        url = f"https://www.pythonanywhere.com/api/v0/user/{usuario}/webapps/{dominio}/reload/"
+    wsgi_file = getattr(settings, "PYTHONANYWHERE_WSGI_FILE", "")
+    if wsgi_file:
         try:
-            respuesta = requests.post(url, headers={"Authorization": f"Token {token}"}, timeout=30)
-            salida.append(f"Reload API: {respuesta.status_code}\n")
-        except requests.RequestException as error:
-            salida.append(f"Reload API fallo: {error}\n")
+            Path(wsgi_file).touch()
+            salida.append(f"Recarga solicitada (wsgi tocado: {wsgi_file})\n")
+        except OSError as error:
+            salida.append(f"No se pudo tocar el wsgi: {error}\n")
 
     return HttpResponse("\n".join(salida), content_type="text/plain")

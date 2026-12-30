@@ -57,6 +57,7 @@ class MedicoForm(forms.ModelForm):
             "telefono",
             "titulo_profesional",
             "especialidad",
+            "es_coordinadora_programa",
             "is_active",
         ]
         widgets = {
@@ -75,6 +76,7 @@ class MedicoForm(forms.ModelForm):
             "first_name": "Nombres",
             "last_name": "Apellidos",
             "is_active": "Activo (puede iniciar sesión)",
+            "es_coordinadora_programa": "Coordinadora del programa (puede agregar pacientes nuevos)",
         }
 
     def __init__(self, *args, **kwargs):

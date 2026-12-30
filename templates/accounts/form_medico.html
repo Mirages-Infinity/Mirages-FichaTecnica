@@ -32,6 +32,10 @@
                 <div><label class="label-field">Título profesional</label>{{ form.titulo_profesional }}</div>
                 <div><label class="label-field">Especialidad</label>{{ form.especialidad }}</div>
             </div>
+            <label class="flex items-center gap-2.5 text-sm font-medium text-slate-600">
+                {{ form.es_coordinadora_programa }} {{ form.fields.es_coordinadora_programa.label }}
+            </label>
+            <p class="help-text">{{ form.fields.es_coordinadora_programa.help_text }}</p>
         </div>
 
         <div class="form-section">

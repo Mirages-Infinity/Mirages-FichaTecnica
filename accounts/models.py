@@ -57,6 +57,12 @@ class Usuario(AbstractUser):
     telefono = models.CharField(max_length=20, blank=True)
     titulo_profesional = models.CharField(max_length=120, blank=True, help_text="Ej: Terapeuta Ocupacional")
     debe_cambiar_password = models.BooleanField(default=True)
+    es_coordinadora_programa = models.BooleanField(
+        default=False,
+        verbose_name="Coordinadora del programa",
+        help_text="Marca a la Terapeuta Ocupacional a cargo del programa. Además del administrador, "
+        "solo ella puede registrar pacientes nuevos.",
+    )
 
     class Meta:
         verbose_name = "Usuario"
@@ -72,3 +78,7 @@ class Usuario(AbstractUser):
     @property
     def es_medico(self):
         return self.rol == self.Rol.MEDICO
+
+    @property
+    def puede_agregar_pacientes(self):
+        return self.es_admin or self.es_coordinadora_programa

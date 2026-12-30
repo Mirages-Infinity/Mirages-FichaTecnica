@@ -41,6 +41,18 @@
                 <label class="label-field">{% include 'partials/_icono.html' with icono='ubicacion' %} Lugar de atención</label>
                 {{ form.lugar }}
             </div>
+            <div>
+                <label class="label-field">{{ form.destinatario.label }}</label>
+                <div class="flex flex-wrap gap-2.5">
+                    {% for radio in form.destinatario %}
+                    <label class="chip-toggle group">
+                        {{ radio.tag }}
+                        {{ radio.choice_label }}
+                        <span class="chip-check">{% include 'partials/_icono.html' with icono='check' %}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
 
         <div class="form-section">

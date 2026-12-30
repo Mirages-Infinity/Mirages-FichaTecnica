@@ -41,9 +41,10 @@ class EvolucionForm(forms.ModelForm):
 
     class Meta:
         model = Evolucion
-        fields = ["profesionales", "fecha_atencion", "hora_atencion", "lugar", "descripcion"]
+        fields = ["profesionales", "fecha_atencion", "hora_atencion", "lugar", "destinatario", "descripcion"]
         widgets = {
             "lugar": forms.Select(attrs={"class": CAMPO_CLASES}),
+            "destinatario": forms.RadioSelect,
             "descripcion": forms.Textarea(
                 attrs={"class": CAMPO_CLASES, "rows": 8, "placeholder": "Objetivos trabajados, avances y observaciones..."}
             ),

@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 
-from agenda.models import Cita
+from agenda.models import Cita, Destinatario
 from pacientes.models import Paciente
 
 
@@ -23,6 +23,12 @@ class Evolucion(models.Model):
     )
     profesionales = models.ManyToManyField(
         settings.AUTH_USER_MODEL, related_name="evoluciones", limit_choices_to={"rol": "MEDICO"}
+    )
+    destinatario = models.CharField(
+        max_length=10,
+        choices=Destinatario.choices,
+        default=Destinatario.NINO,
+        verbose_name="Esta ficha es de",
     )
 
     fecha_atencion = models.DateField()

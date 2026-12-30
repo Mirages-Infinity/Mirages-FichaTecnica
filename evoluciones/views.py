@@ -49,6 +49,9 @@ def crear_evolucion(request, paciente_pk):
                 "fecha_atencion": cita.fecha,
                 "hora_atencion": cita.hora_inicio,
             }
+            asistencia = cita.asistencia_de(paciente)
+            if asistencia:
+                inicial["destinatario"] = asistencia.destinatario
         form = EvolucionForm(initial=inicial)
         archivos_form = AdjuntoForm()
 
@@ -66,6 +69,9 @@ def crear_evolucion(request, paciente_pk):
 @personal_requerido
 def editar_evolucion(request, pk):
     evolucion = get_object_or_404(Evolucion, pk=pk)
+    if not (request.user.es_admin or evolucion.registrado_por_id == request.user.pk):
+        messages.error(request, "Solo quien registró esta ficha de evolución (o un administrador) puede editarla.")
+        return redirect("pacientes:detalle", pk=evolucion.paciente.pk)
     if request.method == "POST":
         form = EvolucionForm(request.POST, instance=evolucion)
         archivos_form = AdjuntoForm(request.POST, request.FILES)

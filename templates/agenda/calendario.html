@@ -7,21 +7,23 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/es.global.min.js"></script>
 <style>
-    .fc { --fc-border-color: #eef1f5; --fc-today-bg-color: rgba(20,87,133,0.045); font-family: inherit; }
+    .fc { --fc-border-color: #d7dde6; --fc-today-bg-color: rgba(20,87,133,0.07); font-family: inherit; }
     .fc .fc-toolbar { gap: .75rem; flex-wrap: wrap; }
-    .fc .fc-toolbar-title { font-size: 1.05rem; font-weight: 700; color: #1e293b; }
+    .fc .fc-toolbar-title { font-size: 1.15rem; font-weight: 700; color: #1e293b; }
     .fc .fc-button { background: #fff; border: 1px solid #e2e8f0; color: #145785; border-radius: .65rem; font-weight: 600; text-transform: capitalize; box-shadow: none !important; padding: .4rem .85rem; font-size: .825rem; }
     .fc .fc-button:hover { background: rgba(20,87,133,.06); border-color: rgba(20,87,133,.3); }
     .fc .fc-button:focus { box-shadow: 0 0 0 2px rgba(20,87,133,.25) !important; }
     .fc .fc-button-primary:not(:disabled).fc-button-active,
     .fc .fc-button-primary:not(:disabled):active { background: #145785; border-color: #145785; color: #fff; }
-    .fc .fc-col-header-cell-cushion { color: #64748b; font-weight: 700; font-size: .7rem; text-transform: uppercase; letter-spacing: .03em; padding: 10px 4px; }
-    .fc .fc-timegrid-slot-label-cushion, .fc .fc-timegrid-axis-cushion { color: #94a3b8; font-size: .72rem; }
+    .fc .fc-col-header-cell-cushion { color: #334155; font-weight: 800; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; padding: 12px 4px; }
+    .fc .fc-timegrid-slot-label-cushion, .fc .fc-timegrid-axis-cushion { color: #475569; font-weight: 600; font-size: .85rem; }
+    .fc .fc-timegrid-slot { height: 2.75rem; }
     .fc-event { border-radius: 8px; border: none !important; cursor: pointer; }
-    .fc-timegrid-event .fc-event-main { padding: 3px 6px; }
-    .fc-timegrid-event .fc-event-time, .fc-timegrid-event .fc-event-title { font-size: .72rem; font-weight: 600; }
-    .fc-daygrid-event { padding: 1px 4px; font-weight: 600; }
+    .fc-timegrid-event .fc-event-main { padding: 4px 7px; }
+    .fc-timegrid-event .fc-event-time, .fc-timegrid-event .fc-event-title { font-size: .85rem; font-weight: 700; }
+    .fc-daygrid-event { padding: 2px 5px; font-weight: 700; font-size: .85rem; }
     .fc-direction-ltr .fc-daygrid-event.fc-event-end, .fc-direction-ltr .fc-daygrid-event.fc-event-start { margin-top: 2px; }
+    .fc-day-today .fc-col-header-cell-cushion { color: #145785; }
 </style>
 {% endblock %}
 
@@ -87,9 +89,9 @@
             <a href="#" class="shrink-0 text-xs font-semibold text-tea-navy hover:underline hidden" data-link-evolucion>+ Evolución</a>
         </div>
         <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-estado="ASISTIO" class="btn-estado-paciente rounded-lg border border-tea-teal/30 bg-tea-teal/10 px-2 py-1.5 text-xs font-semibold text-teal-700 transition hover:bg-tea-teal hover:text-white">Asistió</button>
-            <button type="button" data-estado="NO_ASISTIO" class="btn-estado-paciente rounded-lg border border-tea-coral/30 bg-tea-coral/10 px-2 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-tea-coral hover:text-white">No asistió</button>
-            <button type="button" data-estado="REPROGRAMADA" class="btn-estado-paciente rounded-lg border border-tea-amber/30 bg-tea-amber/10 px-2 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-tea-amber hover:text-white">Reprog.</button>
+            <button type="button" data-estado="ASISTIO" class="btn-estado-paciente flex items-center justify-center gap-1 rounded-lg border border-tea-teal/30 bg-tea-teal/10 px-2 py-1.5 text-xs font-semibold text-teal-700 transition hover:bg-tea-teal hover:text-white"><span class="hidden" data-check>✓</span> Asistió</button>
+            <button type="button" data-estado="NO_ASISTIO" class="btn-estado-paciente flex items-center justify-center gap-1 rounded-lg border border-tea-coral/30 bg-tea-coral/10 px-2 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-tea-coral hover:text-white"><span class="hidden" data-check>✓</span> No asistió</button>
+            <button type="button" data-estado="REPROGRAMADA" class="btn-estado-paciente flex items-center justify-center gap-1 rounded-lg border border-tea-amber/30 bg-tea-amber/10 px-2 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-tea-amber hover:text-white"><span class="hidden" data-check>✓</span> Reprog.</button>
         </div>
     </div>
 </template>
@@ -129,6 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
             btn.classList.toggle('ring-2', activo);
             btn.classList.toggle('ring-offset-1', activo);
             btn.classList.toggle('ring-tea-navy/50', activo);
+            btn.querySelector('[data-check]').classList.toggle('hidden', !activo);
         });
     }
 
@@ -138,9 +141,13 @@ document.addEventListener('DOMContentLoaded', function () {
         headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
         initialView: 'timeGridWeek',
         slotMinTime: '08:00:00',
-        slotMaxTime: '20:00:00',
+        slotMaxTime: '17:00:00',
         allDaySlot: false,
         buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana', day: 'Día' },
+        dayHeaderContent: function (arg) {
+            const etiqueta = arg.text;
+            return arg.isToday ? etiqueta + ' · Hoy' : etiqueta;
+        },
         events: function (info, successCallback, failureCallback) {
             const params = new URLSearchParams({ start: info.startStr, end: info.endStr });
             if (selectProfesional.value) params.set('profesional', selectProfesional.value);
@@ -166,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 ? `Sesión grupal (${props.pacientes.length} niños)`
                 : (props.pacientes[0] ? props.pacientes[0].nombre : 'Cita');
             document.getElementById('modal-detalle').textContent =
-                `${info.event.start.toLocaleDateString('es-CL')} ${info.event.start.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'})} · ${props.profesionales} · ${props.lugar}`;
+                `${info.event.start.toLocaleDateString('es-CL')} ${info.event.start.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'})} · ${props.profesionales} · ${props.lugar} · ${props.sala}`;
             document.getElementById('modal-editar').href = `/agenda/citas/${citaActualId}/editar/`;
 
             listaPacientes.innerHTML = '';
@@ -202,6 +209,10 @@ document.addEventListener('DOMContentLoaded', function () {
             headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': csrftoken },
             body: `estado=${boton.dataset.estado}&paciente_id=${pacienteId}`,
         }).then(r => r.json()).then(data => {
+            if (data.ok && data.reprogramarUrl) {
+                window.location.href = data.reprogramarUrl;
+                return;
+            }
             if (data.ok) {
                 pintarFilaPaciente(fila, {
                     id: pacienteId,

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block titulo %}Mi horario · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}Mi horario{% endblock %}
+{% block contenido %}
+
+<div class="mx-auto max-w-3xl">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="page-eyebrow">Agenda</p>
+            <h2 class="mt-1 text-2xl font-bold text-slate-800">Horario de atención de {{ profesional.get_full_name|default:profesional.username }}</h2>
+            <p class="mt-1 text-sm text-slate-500">Por defecto todos atienden de 08:00 a 17:00. Aquí puedes ajustar el horario día por día y bloquear tramos para tareas administrativas.</p>
+        </div>
+        {% if user.es_admin %}
+        <form method="get" class="flex items-center gap-2">
+            <select name="profesional" class="input-field w-auto" onchange="this.form.submit()">
+                {% for p in profesionales %}
+                <option value="{{ p.pk }}" {% if p.pk == profesional.pk %}selected{% endif %}>{{ p.get_full_name|default:p.username }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        {% endif %}
+    </div>
+
+    <form method="post" class="card overflow-hidden mb-6">
+        {% csrf_token %}
+        {{ formset.management_form }}
+        <div class="form-section">
+            <p class="form-section-title">{% include 'partials/_icono.html' with icono='reloj' %} Horario semanal</p>
+            {% if formset.non_form_errors %}
+            <p class="text-sm text-tea-coral">{{ formset.non_form_errors|join:", " }}</p>
+            {% endif %}
+            <div class="divide-y divide-slate-100">
+                {% for form in formset %}
+                <div class="grid grid-cols-3 items-center gap-3 py-3">
+                    {{ form.id }}
+                    <p class="font-medium text-slate-700">{{ form.instance.get_dia_semana_display }}</p>
+                    <div>{{ form.hora_inicio }}</div>
+                    <div>{{ form.hora_fin }}</div>
+                    {% if form.non_field_errors %}<p class="col-span-3 text-sm text-tea-coral">{{ form.non_field_errors|join:", " }}</p>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 bg-slate-50 px-6 py-4">
+            <button type="submit" name="guardar_horario" value="1" class="btn-primary">Guardar horario</button>
+        </div>
+    </form>
+
+    <form method="post" class="card overflow-hidden mb-6">
+        {% csrf_token %}
+        <div class="form-section">
+            <p class="form-section-title">{% include 'partials/_icono.html' with icono='alerta' %} Nuevo bloqueo (tareas administrativas, licencia, etc.)</p>
+            <div class="grid gap-4 sm:grid-cols-3">
+                <div><label class="label-field">Fecha</label>{{ bloqueo_form.fecha }}</div>
+                <div><label class="label-field">Hora inicio</label>{{ bloqueo_form.hora_inicio }}</div>
+                <div><label class="label-field">Hora fin</label>{{ bloqueo_form.hora_fin }}</div>
+            </div>
+            <div><label class="label-field">Motivo</label>{{ bloqueo_form.motivo }}</div>
+            {% if bloqueo_form.non_field_errors %}<p class="text-sm text-tea-coral">{{ bloqueo_form.non_field_errors|join:", " }}</p>{% endif %}
+        </div>
+        <div class="flex justify-end gap-3 bg-slate-50 px-6 py-4">
+            <button type="submit" name="agregar_bloqueo" value="1" class="btn-secondary">{% include 'partials/_icono.html' with icono='mas' %} Agregar bloqueo</button>
+        </div>
+    </form>
+
+    <div class="card table-wrap overflow-hidden">
+        <table>
+            <thead><tr><th>Fecha</th><th>Horario</th><th>Motivo</th><th></th></tr></thead>
+            <tbody>
+                {% for bloqueo in bloqueos %}
+                <tr>
+                    <td>{{ bloqueo.fecha|date:"d/m/Y" }}</td>
+                    <td>{{ bloqueo.hora_inicio|time:"H:i" }} - {{ bloqueo.hora_fin|time:"H:i" }}</td>
+                    <td class="text-slate-500">{{ bloqueo.motivo|default:"—" }}</td>
+                    <td class="text-right">
+                        <form method="post" action="{% url 'agenda:eliminar_bloqueo' bloqueo.pk %}" data-confirm="¿Eliminar este bloqueo de horario?">
+                            {% csrf_token %}
+                            <button type="submit" class="icon-btn-danger">{% include 'partials/_icono.html' with icono='basura' %}</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">
+                    <div class="empty-state">
+                        <p class="text-sm text-slate-400">No hay bloqueos de horario próximos.</p>
+                    </div>
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

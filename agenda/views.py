@@ -3,14 +3,15 @@ from datetime import date
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import personal_requerido
 from accounts.models import Usuario
 from accounts.utils import colores_por_profesional
 
-from .forms import CitaForm
-from .models import AsistenciaCita, Cita, EstadoAsistencia
+from .forms import BloqueoHorarioForm, CitaForm, HorarioFormSet
+from .models import AsistenciaCita, BloqueoHorario, Cita, EstadoAsistencia, HorarioProfesional
 
 
 @personal_requerido
@@ -89,12 +90,17 @@ def eventos_json(request):
                     "esGrupal": es_grupal,
                     "profesionales": nombres_profesionales,
                     "lugar": cita.get_lugar_display(),
+                    "sala": cita.get_sala_display(),
                     "esDupla": len(colores) > 1,
                     "colores": colores,
                 },
             }
         )
     return JsonResponse(eventos, safe=False)
+
+
+def _aplicar_destinatario(cita, destinatario):
+    AsistenciaCita.objects.filter(cita=cita).update(destinatario=destinatario)
 
 
 @personal_requerido
@@ -108,6 +114,7 @@ def crear_cita(request):
             cita.creado_por = request.user
             cita.save()
             form.save_m2m()
+            _aplicar_destinatario(cita, form.cleaned_data["destinatario"])
             messages.success(request, "Cita agendada correctamente.")
             return redirect("agenda:calendario")
     else:
@@ -128,6 +135,7 @@ def editar_cita(request, pk):
         form = CitaForm(request.POST, instance=cita)
         if form.is_valid():
             form.save()
+            _aplicar_destinatario(cita, form.cleaned_data["destinatario"])
             messages.success(request, "Cita actualizada correctamente.")
             return redirect("agenda:calendario")
     else:
@@ -155,9 +163,76 @@ def cambiar_estado_asistencia(request, pk):
     asistencia = get_object_or_404(AsistenciaCita, cita_id=pk, paciente_id=paciente_id)
     asistencia.estado_asistencia = estado
     asistencia.save(update_fields=["estado_asistencia"])
-    return JsonResponse(
-        {"ok": True, "estado": asistencia.get_estado_asistencia_display(), "pacienteId": asistencia.paciente_id}
-    )
+    respuesta = {
+        "ok": True,
+        "estado": asistencia.get_estado_asistencia_display(),
+        "pacienteId": asistencia.paciente_id,
+    }
+    if estado == EstadoAsistencia.REPROGRAMADA:
+        respuesta["reprogramarUrl"] = f"/agenda/citas/nueva/?paciente={asistencia.paciente_id}"
+    return JsonResponse(respuesta)
+
+
+@personal_requerido
+def mi_horario(request):
+    profesional = request.user
+    profesional_id = request.GET.get("profesional")
+    if profesional_id and request.user.es_admin:
+        profesional = get_object_or_404(Usuario, pk=profesional_id, rol=Usuario.Rol.MEDICO)
+    elif not request.user.es_medico:
+        profesionales = Usuario.objects.filter(rol=Usuario.Rol.MEDICO, is_active=True).order_by("first_name")
+        if not profesionales.exists():
+            messages.error(request, "No hay profesionales registrados.")
+            return redirect("core:panel")
+        profesional = profesionales.first()
+
+    for dia in HorarioProfesional.Dia.values:
+        HorarioProfesional.objects.get_or_create(profesional=profesional, dia_semana=dia)
+
+    queryset = HorarioProfesional.objects.filter(profesional=profesional).order_by("dia_semana")
+
+    if request.method == "POST" and "guardar_horario" in request.POST:
+        formset = HorarioFormSet(request.POST, queryset=queryset, prefix="horario")
+        if formset.is_valid():
+            formset.save()
+            messages.success(request, "Horario de atención actualizado.")
+            return redirect(f"{request.path}?profesional={profesional.pk}")
+    else:
+        formset = HorarioFormSet(queryset=queryset, prefix="horario")
+
+    if request.method == "POST" and "agregar_bloqueo" in request.POST:
+        bloqueo_form = BloqueoHorarioForm(request.POST)
+        if bloqueo_form.is_valid():
+            bloqueo = bloqueo_form.save(commit=False)
+            bloqueo.profesional = profesional
+            bloqueo.save()
+            messages.success(request, "Bloqueo de horario agregado.")
+            return redirect(f"{request.path}?profesional={profesional.pk}")
+    else:
+        bloqueo_form = BloqueoHorarioForm()
+
+    contexto = {
+        "profesional": profesional,
+        "profesionales": Usuario.objects.filter(rol=Usuario.Rol.MEDICO, is_active=True).order_by("first_name"),
+        "dias": HorarioProfesional.Dia.choices,
+        "formset": formset,
+        "bloqueo_form": bloqueo_form,
+        "bloqueos": BloqueoHorario.objects.filter(profesional=profesional, fecha__gte=date.today()),
+    }
+    return render(request, "agenda/mi_horario.html", contexto)
+
+
+@personal_requerido
+@require_POST
+def eliminar_bloqueo(request, pk):
+    bloqueo = get_object_or_404(BloqueoHorario, pk=pk)
+    if not (request.user.es_admin or bloqueo.profesional_id == request.user.pk):
+        messages.error(request, "No tienes permiso para eliminar ese bloqueo.")
+        return redirect("agenda:mi_horario")
+    profesional_id = bloqueo.profesional_id
+    bloqueo.delete()
+    messages.success(request, "Bloqueo eliminado.")
+    return redirect(f"{reverse('agenda:mi_horario')}?profesional={profesional_id}")
 
 
 @personal_requerido

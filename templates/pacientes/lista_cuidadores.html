@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titulo %}Cuidadores en atención · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}Cuidadores en atención{% endblock %}
+{% block contenido %}
+
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <p class="page-eyebrow">Sesiones con el cuidador</p>
+        <h2 class="mt-1 text-2xl font-bold text-slate-800">Cuidadores en atención</h2>
+        <p class="mt-1 text-sm text-slate-500">Cuidadores/as que han tenido al menos una sesión o ficha de evolución registrada a su propio nombre.</p>
+    </div>
+</div>
+
+<div class="card mb-5 p-4">
+    <form method="get" class="flex flex-wrap items-center gap-3">
+        <div class="relative min-w-[240px] flex-1">
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">{% include 'partials/_icono.html' with icono='buscar' %}</span>
+            <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar cuidador/a por nombre o RUT..." class="input-field pl-10">
+        </div>
+        <button type="submit" class="btn-secondary">Filtrar</button>
+    </form>
+</div>
+
+<div class="card table-wrap overflow-hidden">
+    <div class="overflow-x-auto">
+    <table>
+        <thead>
+            <tr>
+                <th>Cuidador/a</th>
+                <th>Parentesco</th>
+                <th>Contacto</th>
+                <th>Niño/a a cargo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for paciente in cuidadores %}
+            <tr class="cursor-pointer" onclick="window.location='{% url 'pacientes:detalle_cuidador' paciente.pk %}'">
+                <td>
+                    <div class="flex items-center gap-3">
+                        <div class="avatar h-10 w-10 shrink-0 bg-gradient-to-br from-tea-purple to-tea-blue">
+                            {{ paciente.nombre_cuidador|slice:":1" }}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="truncate font-medium text-slate-800">{{ paciente.nombre_cuidador }}</p>
+                            {% if paciente.rut_cuidador %}<p class="truncate text-xs text-slate-400">{{ paciente.rut_cuidador }}</p>{% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td class="text-slate-600">{{ paciente.parentesco_cuidador_display|default:"—" }}</td>
+                <td class="text-slate-600">
+                    <p class="flex items-center gap-1.5 text-xs text-slate-400">{% include 'partials/_icono.html' with icono='telefono' %}{{ paciente.telefono_cuidador }}</p>
+                </td>
+                <td class="text-slate-600">{{ paciente.nombre_completo }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">
+                <div class="empty-state">
+                    <span class="empty-icon">{% include 'partials/_icono.html' with icono='cuidador' %}</span>
+                    <p class="text-sm font-medium text-slate-500">No hay cuidadores en atención</p>
+                    <p class="text-sm text-slate-400">Cuando agendes o registres una sesión "para el cuidador", aparecerá aquí.</p>
+                </div>
+            </td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

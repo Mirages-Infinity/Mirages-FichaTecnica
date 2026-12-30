@@ -21,9 +21,12 @@ class PacienteForm(forms.ModelForm):
             "rut",
             "fecha_nacimiento",
             "diagnosticos",
-            "grado_tdah",
+            "diagnostico_otro_detalle",
+            "grado_tea",
             "nombre_cuidador",
             "rut_cuidador",
+            "parentesco_cuidador",
+            "parentesco_cuidador_otro",
             "telefono_cuidador",
             "estado",
             "direccion",
@@ -34,9 +37,16 @@ class PacienteForm(forms.ModelForm):
             "nombre_completo": forms.TextInput(attrs={"class": CAMPO_CLASES, "placeholder": "Nombre completo"}),
             "rut": forms.TextInput(attrs={"class": CAMPO_CLASES, "data-rut": "1", "placeholder": "12.345.678-9", "maxlength": "12"}),
             "diagnosticos": forms.CheckboxSelectMultiple,
-            "grado_tdah": forms.Select(attrs={"class": CAMPO_CLASES}),
+            "diagnostico_otro_detalle": forms.TextInput(
+                attrs={"class": CAMPO_CLASES, "placeholder": "Especifica el otro diagnóstico"}
+            ),
+            "grado_tea": forms.Select(attrs={"class": CAMPO_CLASES}),
             "nombre_cuidador": forms.TextInput(attrs={"class": CAMPO_CLASES}),
             "rut_cuidador": forms.TextInput(attrs={"class": CAMPO_CLASES, "data-rut": "1", "placeholder": "12.345.678-9", "maxlength": "12"}),
+            "parentesco_cuidador": forms.Select(attrs={"class": CAMPO_CLASES}),
+            "parentesco_cuidador_otro": forms.TextInput(
+                attrs={"class": CAMPO_CLASES, "placeholder": "Especifica el parentesco"}
+            ),
             "telefono_cuidador": forms.TextInput(attrs={"class": CAMPO_CLASES, "placeholder": "+56 9 1234 5678"}),
             "estado": forms.Select(attrs={"class": CAMPO_CLASES}),
             "direccion": forms.TextInput(attrs={"class": CAMPO_CLASES}),
@@ -46,9 +56,13 @@ class PacienteForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["grado_tdah"].required = False
-        self.fields["grado_tdah"].choices = [("", "No aplica")] + list(Paciente.GradoTDAH.choices)
+        self.fields["grado_tea"].required = False
+        self.fields["grado_tea"].choices = [("", "No aplica")] + list(Paciente.GradoTEA.choices)
         self.fields["rut_cuidador"].required = False
+        self.fields["diagnostico_otro_detalle"].required = False
+        self.fields["parentesco_cuidador"].required = False
+        self.fields["parentesco_cuidador"].choices = [("", "Selecciona...")] + list(Paciente.Parentesco.choices)
+        self.fields["parentesco_cuidador_otro"].required = False
 
     def clean_rut(self):
         valor = self.cleaned_data.get("rut", "")

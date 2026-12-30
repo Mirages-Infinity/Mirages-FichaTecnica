@@ -8,7 +8,9 @@
         <p class="page-eyebrow">Gestión de fichas</p>
         <h2 class="mt-1 text-2xl font-bold text-slate-800">Pacientes</h2>
     </div>
+    {% if user.puede_agregar_pacientes %}
     <a href="{% url 'pacientes:crear' %}" class="btn-primary">{% include 'partials/_icono.html' with icono='mas' %} Nuevo paciente</a>
+    {% endif %}
 </div>
 
 <div class="card mb-5 p-4">
@@ -21,6 +23,12 @@
             <option value="">Todos los estados</option>
             {% for valor, etiqueta in estados %}
             <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+        <select name="grado_tea" class="input-field w-auto" onchange="this.form.submit()">
+            <option value="">Todos los grados TEA</option>
+            {% for valor, etiqueta in grados_tea %}
+            <option value="{{ valor }}" {% if grado_tea == valor %}selected{% endif %}>{{ etiqueta }}</option>
             {% endfor %}
         </select>
         <button type="submit" class="btn-secondary">Filtrar</button>
@@ -57,6 +65,14 @@
                 <td class="text-slate-600">
                     <div class="flex flex-wrap gap-1.5">
                         {% for d in paciente.diagnosticos.all %}<span class="badge badge-navy">{{ d.nombre }}</span>{% empty %}<span class="text-slate-300">—</span>{% endfor %}
+                        {% if paciente.grado_tea %}
+                        <span class="badge
+                            {% if paciente.color_grado_tea == 'verde' %}badge-teal
+                            {% elif paciente.color_grado_tea == 'naranja' %}badge-amber
+                            {% else %}badge-coral{% endif %}">
+                            TEA {{ paciente.get_grado_tea_display }}
+                        </span>
+                        {% endif %}
                     </div>
                 </td>
                 <td class="text-slate-600">
@@ -66,6 +82,8 @@
                 <td>
                     {% if paciente.estado == 'EN_INTERVENCION' %}
                     <span class="badge badge-teal"><span class="badge-dot bg-teal-500"></span>{{ paciente.get_estado_display }}</span>
+                    {% elif paciente.estado == 'ABANDONO' %}
+                    <span class="badge badge-coral"><span class="badge-dot bg-rose-500"></span>{{ paciente.get_estado_display }}</span>
                     {% else %}
                     <span class="badge badge-purple"><span class="badge-dot bg-violet-500"></span>{{ paciente.get_estado_display }}</span>
                     {% endif %}

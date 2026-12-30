@@ -57,9 +57,9 @@
         <div class="form-section">
             <p class="form-section-title">{% include 'partials/_icono.html' with icono='diagnostico' %} Diagnóstico(s)</p>
             {% if form.diagnosticos.field.queryset.exists %}
-            <div class="flex flex-wrap gap-2.5">
+            <div class="flex flex-wrap gap-2.5" id="grupo-diagnosticos">
                 {% for checkbox in form.diagnosticos %}
-                <label class="chip-toggle group">
+                <label class="chip-toggle group" data-diagnostico-otro="{% if 'otro' in checkbox.choice_label|lower %}1{% endif %}">
                     {{ checkbox.tag }}
                     {{ checkbox.choice_label }}
                     <span class="chip-check">{% include 'partials/_icono.html' with icono='check' %}</span>
@@ -69,10 +69,14 @@
             {% else %}
             <p class="help-text mt-0">Aún no hay diagnósticos en el catálogo. Un administrador puede agregarlos desde "Diagnósticos".</p>
             {% endif %}
+            <div id="campo-diagnostico-otro" class="max-w-sm hidden">
+                <label class="label-field">{{ form.diagnostico_otro_detalle.label }}</label>
+                {{ form.diagnostico_otro_detalle }}
+            </div>
             <div class="max-w-xs">
-                <label class="label-field">Grado de TDAH</label>
-                {{ form.grado_tdah }}
-                <p class="help-text">Solo si el diagnóstico incluye TDAH.</p>
+                <label class="label-field">Grado TEA</label>
+                {{ form.grado_tea }}
+                <p class="help-text">Grado de apoyo del diagnóstico TEA (I, II o III).</p>
             </div>
         </div>
 
@@ -87,6 +91,14 @@
                     <label class="label-field">RUT del cuidador/a</label>
                     {{ form.rut_cuidador }}
                     {% if form.rut_cuidador.errors %}<p class="mt-1.5 text-sm text-tea-coral">{{ form.rut_cuidador.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="label-field">Parentesco del cuidador/a</label>
+                    {{ form.parentesco_cuidador }}
+                </div>
+                <div id="campo-parentesco-otro" class="hidden">
+                    <label class="label-field">{{ form.parentesco_cuidador_otro.label }}</label>
+                    {{ form.parentesco_cuidador_otro }}
                 </div>
                 <div class="sm:col-span-2">
                     <label class="label-field">{% include 'partials/_icono.html' with icono='whatsapp' %} Teléfono de contacto (WhatsApp)</label>
@@ -106,4 +118,29 @@
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const grupoDiagnosticos = document.getElementById('grupo-diagnosticos');
+    const campoDiagnosticoOtro = document.getElementById('campo-diagnostico-otro');
+    if (grupoDiagnosticos && campoDiagnosticoOtro) {
+        function actualizarDiagnosticoOtro() {
+            const marcado = grupoDiagnosticos.querySelector('[data-diagnostico-otro="1"] input:checked');
+            campoDiagnosticoOtro.classList.toggle('hidden', !marcado);
+        }
+        grupoDiagnosticos.addEventListener('change', actualizarDiagnosticoOtro);
+        actualizarDiagnosticoOtro();
+    }
+
+    const selectParentesco = document.querySelector('#id_parentesco_cuidador');
+    const campoParentescoOtro = document.getElementById('campo-parentesco-otro');
+    if (selectParentesco && campoParentescoOtro) {
+        function actualizarParentescoOtro() {
+            campoParentescoOtro.classList.toggle('hidden', selectParentesco.value !== 'OTRO');
+        }
+        selectParentesco.addEventListener('change', actualizarParentescoOtro);
+        actualizarParentescoOtro();
+    }
+});
+</script>
 {% endblock %}

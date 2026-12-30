@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block titulo %}{{ paciente.nombre_cuidador }} · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}Ficha del cuidador/a{% endblock %}
+{% block contenido %}
+
+<a href="{% url 'pacientes:lista_cuidadores' %}" class="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-tea-navy">
+    {% include 'partials/_icono.html' with icono='volver' %} Volver al listado de cuidadores
+</a>
+
+<div class="card mb-6 overflow-hidden">
+    <div class="flex flex-col gap-5 p-6 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex items-start gap-4">
+            <div class="avatar h-16 w-16 shrink-0 text-xl bg-gradient-to-br from-tea-purple to-tea-blue">
+                {{ paciente.nombre_cuidador|slice:":1" }}
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-slate-800">{{ paciente.nombre_cuidador }}</h2>
+                <p class="mt-1.5 text-sm text-slate-500">
+                    {% if paciente.rut_cuidador %}RUT {{ paciente.rut_cuidador }} · {% endif %}
+                    {{ paciente.parentesco_cuidador_display|default:"Parentesco sin registrar" }}
+                </p>
+                <p class="mt-1.5 text-sm text-slate-500">Cuidador/a de <a href="{% url 'pacientes:detalle' paciente.pk %}" class="font-medium text-tea-navy hover:underline">{{ paciente.nombre_completo }}</a></p>
+            </div>
+        </div>
+        <div class="flex shrink-0 flex-wrap gap-2">
+            <a href="{% url 'pacientes:editar' paciente.pk %}" class="btn-secondary">{% include 'partials/_icono.html' with icono='editar' %} Editar datos</a>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 gap-5 border-t border-slate-100 bg-slate-50/60 px-6 py-4 sm:grid-cols-2">
+        <div class="flex items-center gap-2.5">
+            {% include 'partials/_icono.html' with icono='whatsapp' %}
+            <div class="min-w-0">
+                <p class="text-[0.7rem] uppercase tracking-wide text-slate-400">WhatsApp</p>
+                <p class="truncate text-sm font-medium text-slate-700">{{ paciente.telefono_cuidador }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+    <div class="card overflow-hidden">
+        <div class="card-header">
+            <span class="card-title">{% include 'partials/_icono.html' with icono='agenda' %} Sesiones del cuidador/a</span>
+        </div>
+        {% if asistencias %}
+        <ul class="divide-y divide-slate-100">
+            {% for asistencia in asistencias %}
+            {% with cita=asistencia.cita %}
+            <li class="px-6 py-3.5">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-medium text-slate-800">{{ cita.fecha|date:"d/m/Y" }} · {{ cita.hora_inicio|time:"H:i" }}</p>
+                        <p class="truncate text-xs text-slate-400">
+                            {% for p in cita.profesionales.all %}{{ p.get_full_name|default:p.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                            · {{ cita.get_lugar_display }}
+                        </p>
+                    </div>
+                    <span class="badge shrink-0
+                        {% if asistencia.estado_asistencia == 'ASISTIO' %}badge-teal
+                        {% elif asistencia.estado_asistencia == 'NO_ASISTIO' %}badge-coral
+                        {% elif asistencia.estado_asistencia == 'REPROGRAMADA' %}badge-amber
+                        {% else %}badge-slate{% endif %}">
+                        {{ asistencia.get_estado_asistencia_display }}
+                    </span>
+                </div>
+            </li>
+            {% endwith %}
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">{% include 'partials/_icono.html' with icono='agenda' %}</span>
+            <p class="text-sm text-slate-400">Aún no hay sesiones registradas para el cuidador/a.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card overflow-hidden">
+        <div class="card-header">
+            <span class="card-title">{% include 'partials/_icono.html' with icono='nota' %} Fichas de evolución del cuidador/a</span>
+        </div>
+        {% if evoluciones %}
+        <div class="p-6">
+            {% for ev in evoluciones %}
+            <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-sm font-semibold text-slate-800">{{ ev.fecha_atencion|date:"d/m/Y" }} · {{ ev.hora_atencion|time:"H:i" }}</p>
+                        {% if ev.registrado_por_id == user.pk or user.es_admin %}
+                        <a href="{% url 'evoluciones:editar' ev.pk %}" class="icon-btn h-7 w-7">{% include 'partials/_icono.html' with icono='editar' %}</a>
+                        {% endif %}
+                    </div>
+                    <p class="mt-1 text-xs text-slate-400">
+                        {% for p in ev.profesionales.all %}{{ p.get_full_name|default:p.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                        · {{ ev.get_lugar_display }}
+                    </p>
+                    <p class="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">{{ ev.descripcion }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">{% include 'partials/_icono.html' with icono='nota' %}</span>
+            <p class="text-sm text-slate-400">Aún no hay evoluciones registradas para el cuidador/a.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

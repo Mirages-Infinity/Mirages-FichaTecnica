@@ -3,8 +3,10 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from accounts.decorators import admin_requerido, personal_requerido
-from agenda.models import AsistenciaCita, EstadoAsistencia
+from accounts.decorators import admin_requerido, personal_requerido, puede_agregar_pacientes_requerido
+from accounts.models import Usuario
+from agenda.models import AsistenciaCita, Destinatario, EstadoAsistencia
+from evoluciones.models import Evolucion
 
 from .forms import DiagnosticoForm, PacienteForm
 from .models import Diagnostico, Paciente
@@ -22,16 +24,22 @@ def lista_pacientes(request):
     if estado:
         pacientes = pacientes.filter(estado=estado)
 
+    grado_tea = request.GET.get("grado_tea", "")
+    if grado_tea:
+        pacientes = pacientes.filter(grado_tea=grado_tea)
+
     contexto = {
         "pacientes": pacientes,
         "busqueda": busqueda,
         "estado": estado,
         "estados": Paciente.Estado.choices,
+        "grado_tea": grado_tea,
+        "grados_tea": Paciente.GradoTEA.choices,
     }
     return render(request, "pacientes/lista.html", contexto)
 
 
-@personal_requerido
+@puede_agregar_pacientes_requerido
 def crear_paciente(request):
     if request.method == "POST":
         form = PacienteForm(request.POST)
@@ -64,31 +72,87 @@ def editar_paciente(request, pk):
 @personal_requerido
 def detalle_paciente(request, pk):
     paciente = get_object_or_404(Paciente, pk=pk)
-    asistencias = (
+    asistencias_totales = (
         AsistenciaCita.objects.filter(paciente=paciente)
         .select_related("cita")
         .prefetch_related("cita__profesionales", "cita__pacientes")
         .order_by("-cita__fecha", "-cita__hora_inicio")
     )
+
+    total_sesiones_agendadas = asistencias_totales.count()
+    ocurridas = asistencias_totales.exclude(estado_asistencia=EstadoAsistencia.PENDIENTE).count()
+    asistidas = asistencias_totales.filter(estado_asistencia=EstadoAsistencia.ASISTIO).count()
+    porcentaje_asistencia = round((asistidas / ocurridas) * 100, 1) if ocurridas else None
+
+    filtro_profesional = request.GET.get("profesional", "")
+    filtro_destinatario = request.GET.get("destinatario", "")
+
+    asistencias = asistencias_totales
     evoluciones = paciente.evoluciones.select_related().prefetch_related("profesionales", "adjuntos").all()
+    if filtro_profesional:
+        asistencias = asistencias.filter(cita__profesionales=filtro_profesional)
+        evoluciones = evoluciones.filter(profesionales=filtro_profesional)
+    if filtro_destinatario:
+        asistencias = asistencias.filter(destinatario=filtro_destinatario)
+        evoluciones = evoluciones.filter(destinatario=filtro_destinatario)
 
-    total_citas = asistencias.exclude(estado_asistencia=EstadoAsistencia.PENDIENTE).count()
-    asistidas = asistencias.filter(estado_asistencia=EstadoAsistencia.ASISTIO).count()
-    porcentaje_asistencia = round((asistidas / total_citas) * 100, 1) if total_citas else None
-
-    asistencias = list(asistencias[:20])
+    asistencias = list(asistencias.distinct()[:20])
     for asistencia in asistencias:
         asistencia.tiene_evolucion = asistencia.cita.tiene_evolucion_de(paciente)
 
     contexto = {
         "paciente": paciente,
         "asistencias": asistencias,
-        "evoluciones": evoluciones,
-        "total_citas": total_citas,
+        "evoluciones": evoluciones.distinct(),
+        "total_sesiones_agendadas": total_sesiones_agendadas,
         "asistidas": asistidas,
         "porcentaje_asistencia": porcentaje_asistencia,
+        "filtro_profesional": filtro_profesional,
+        "filtro_destinatario": filtro_destinatario,
+        "profesionales": Usuario.objects.filter(rol=Usuario.Rol.MEDICO, is_active=True).order_by("first_name"),
+        "destinatarios": Destinatario.choices,
     }
     return render(request, "pacientes/detalle.html", contexto)
+
+
+@personal_requerido
+def lista_cuidadores(request):
+    pacientes_ids = set(
+        AsistenciaCita.objects.filter(destinatario=Destinatario.CUIDADOR).values_list("paciente_id", flat=True)
+    ) | set(
+        Evolucion.objects.filter(destinatario=Destinatario.CUIDADOR).values_list("paciente_id", flat=True)
+    )
+    cuidadores = Paciente.objects.filter(pk__in=pacientes_ids).order_by("nombre_cuidador")
+
+    busqueda = request.GET.get("q", "").strip()
+    if busqueda:
+        cuidadores = cuidadores.filter(
+            Q(nombre_cuidador__icontains=busqueda) | Q(rut_cuidador__icontains=busqueda)
+        )
+
+    contexto = {"cuidadores": cuidadores, "busqueda": busqueda}
+    return render(request, "pacientes/lista_cuidadores.html", contexto)
+
+
+@personal_requerido
+def detalle_cuidador(request, pk):
+    paciente = get_object_or_404(Paciente, pk=pk)
+    asistencias = (
+        AsistenciaCita.objects.filter(paciente=paciente, destinatario=Destinatario.CUIDADOR)
+        .select_related("cita")
+        .prefetch_related("cita__profesionales")
+        .order_by("-cita__fecha", "-cita__hora_inicio")
+    )
+    evoluciones = (
+        Evolucion.objects.filter(paciente=paciente, destinatario=Destinatario.CUIDADOR)
+        .prefetch_related("profesionales", "adjuntos")
+    )
+    contexto = {
+        "paciente": paciente,
+        "asistencias": asistencias,
+        "evoluciones": evoluciones,
+    }
+    return render(request, "pacientes/detalle_cuidador.html", contexto)
 
 
 @admin_requerido

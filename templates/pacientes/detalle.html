@@ -18,6 +18,8 @@
                     <h2 class="text-xl font-bold text-slate-800">{{ paciente.nombre_completo }}</h2>
                     {% if paciente.estado == 'EN_INTERVENCION' %}
                     <span class="badge badge-teal"><span class="badge-dot bg-teal-500"></span>{{ paciente.get_estado_display }}</span>
+                    {% elif paciente.estado == 'ABANDONO' %}
+                    <span class="badge badge-coral"><span class="badge-dot bg-rose-500"></span>{{ paciente.get_estado_display }}</span>
                     {% else %}
                     <span class="badge badge-purple"><span class="badge-dot bg-violet-500"></span>{{ paciente.get_estado_display }}</span>
                     {% endif %}
@@ -25,7 +27,15 @@
                 <p class="mt-1.5 text-sm text-slate-500">RUT {{ paciente.rut }} · {{ paciente.edad }} años · Nacimiento {{ paciente.fecha_nacimiento|date:"d/m/Y" }}</p>
                 <div class="mt-2 flex flex-wrap gap-1.5">
                     {% for d in paciente.diagnosticos.all %}<span class="badge badge-navy">{{ d.nombre }}</span>{% empty %}<span class="text-sm text-slate-400">Diagnóstico sin registrar</span>{% endfor %}
-                    {% if paciente.grado_tdah %}<span class="badge badge-amber">TDAH {{ paciente.get_grado_tdah_display }}</span>{% endif %}
+                    {% if paciente.diagnostico_otro_detalle %}<span class="badge badge-navy">{{ paciente.diagnostico_otro_detalle }}</span>{% endif %}
+                    {% if paciente.grado_tea %}
+                    <span class="badge
+                        {% if paciente.color_grado_tea == 'verde' %}badge-teal
+                        {% elif paciente.color_grado_tea == 'naranja' %}badge-amber
+                        {% else %}badge-coral{% endif %}">
+                        TEA {{ paciente.get_grado_tea_display }}
+                    </span>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -51,7 +61,7 @@
             {% include 'partials/_icono.html' with icono='cuidador' %}
             <div class="min-w-0">
                 <p class="text-[0.7rem] uppercase tracking-wide text-slate-400">Cuidador/a</p>
-                <p class="truncate text-sm font-medium text-slate-700">{{ paciente.nombre_cuidador }}</p>
+                <p class="truncate text-sm font-medium text-slate-700">{{ paciente.nombre_cuidador }}{% if paciente.parentesco_cuidador %} ({{ paciente.parentesco_cuidador_display }}){% endif %}</p>
                 {% if paciente.rut_cuidador %}<p class="truncate text-xs text-slate-400">RUT {{ paciente.rut_cuidador }}</p>{% endif %}
             </div>
         </div>
@@ -104,10 +114,31 @@
     <div class="stat-card">
         <span class="section-icon h-11 w-11 bg-slate-100 text-slate-500">{% include 'partials/_icono.html' with icono='calendario-dia' %}</span>
         <div>
-            <p class="text-xs font-medium text-slate-400">Total sesiones registradas</p>
-            <p class="text-2xl font-bold text-slate-800">{{ total_citas }}</p>
+            <p class="text-xs font-medium text-slate-400">Total sesiones agendadas</p>
+            <p class="text-2xl font-bold text-slate-800">{{ total_sesiones_agendadas }}</p>
         </div>
     </div>
+</div>
+
+<div class="card mb-5 p-4">
+    <form method="get" class="flex flex-wrap items-center gap-3">
+        <span class="text-xs font-semibold uppercase tracking-wide text-slate-400">Filtrar agenda y evoluciones</span>
+        <select name="profesional" class="input-field w-auto" onchange="this.form.submit()">
+            <option value="">Todos los profesionales</option>
+            {% for p in profesionales %}
+            <option value="{{ p.pk }}" {% if filtro_profesional == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.get_full_name|default:p.username }}</option>
+            {% endfor %}
+        </select>
+        <select name="destinatario" class="input-field w-auto" onchange="this.form.submit()">
+            <option value="">Niño/a y cuidador/a</option>
+            {% for valor, etiqueta in destinatarios %}
+            <option value="{{ valor }}" {% if filtro_destinatario == valor %}selected{% endif %}>Solo {{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+        {% if filtro_profesional or filtro_destinatario %}
+        <a href="{% url 'pacientes:detalle' paciente.pk %}" class="text-sm font-medium text-slate-400 hover:text-tea-navy">Quitar filtros</a>
+        {% endif %}
+    </form>
 </div>
 
 <div class="grid gap-6 lg:grid-cols-2">
@@ -168,8 +199,13 @@
                 <span class="timeline-dot"></span>
                 <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
                     <div class="flex items-center justify-between gap-3">
-                        <p class="text-sm font-semibold text-slate-800">{{ ev.fecha_atencion|date:"d/m/Y" }} · {{ ev.hora_atencion|time:"H:i" }}</p>
+                        <p class="text-sm font-semibold text-slate-800">
+                            {{ ev.fecha_atencion|date:"d/m/Y" }} · {{ ev.hora_atencion|time:"H:i" }}
+                            {% if ev.destinatario == 'CUIDADOR' %}<span class="badge badge-purple ml-1">Cuidador/a</span>{% endif %}
+                        </p>
+                        {% if ev.registrado_por_id == user.pk or user.es_admin %}
                         <a href="{% url 'evoluciones:editar' ev.pk %}" class="icon-btn h-7 w-7">{% include 'partials/_icono.html' with icono='editar' %}</a>
+                        {% endif %}
                     </div>
                     <p class="mt-1 text-xs text-slate-400">
                         {% for p in ev.profesionales.all %}{{ p.get_full_name|default:p.username }}{% if not forloop.last %}, {% endif %}{% endfor %}

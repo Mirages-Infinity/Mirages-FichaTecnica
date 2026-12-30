@@ -28,9 +28,13 @@
                 {% include 'partials/_icono.html' with icono='home' %}
                 Panel principal
             </a>
-            <a href="{% url 'pacientes:lista' %}" class="{% if request.resolver_match.app_name == 'pacientes' and request.resolver_match.url_name != 'diagnosticos' %}nav-link-active{% else %}nav-link{% endif %}">
+            <a href="{% url 'pacientes:lista' %}" class="{% if request.resolver_match.app_name == 'pacientes' and request.resolver_match.url_name != 'diagnosticos' and request.resolver_match.url_name != 'lista_cuidadores' and request.resolver_match.url_name != 'detalle_cuidador' %}nav-link-active{% else %}nav-link{% endif %}">
                 {% include 'partials/_icono.html' with icono='pacientes' %}
                 Pacientes
+            </a>
+            <a href="{% url 'pacientes:lista_cuidadores' %}" class="{% if request.resolver_match.url_name == 'lista_cuidadores' or request.resolver_match.url_name == 'detalle_cuidador' %}nav-link-active{% else %}nav-link{% endif %}">
+                {% include 'partials/_icono.html' with icono='cuidador' %}
+                Cuidadores en atención
             </a>
             <a href="{% url 'agenda:calendario' %}" class="{% if request.resolver_match.url_name == 'calendario' %}nav-link-active{% else %}nav-link{% endif %}">
                 {% include 'partials/_icono.html' with icono='agenda' %}
@@ -39,6 +43,10 @@
             <a href="{% url 'agenda:reportes' %}" class="{% if request.resolver_match.url_name == 'reportes' %}nav-link-active{% else %}nav-link{% endif %}">
                 {% include 'partials/_icono.html' with icono='reportes' %}
                 Reportes
+            </a>
+            <a href="{% url 'agenda:mi_horario' %}" class="{% if request.resolver_match.url_name == 'mi_horario' %}nav-link-active{% else %}nav-link{% endif %}">
+                {% include 'partials/_icono.html' with icono='reloj' %}
+                Mi horario
             </a>
 
             {% if user.es_admin %}

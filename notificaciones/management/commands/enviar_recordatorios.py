@@ -16,7 +16,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
-from agenda.models import AsistenciaCita, EstadoAsistencia
+from agenda.models import AsistenciaCita, Destinatario, EstadoAsistencia
 from notificaciones.backends import enviar_recordatorio
 from notificaciones.models import RecordatorioWhatsApp
 
@@ -56,12 +56,19 @@ class Command(BaseCommand):
                 continue
 
             profesionales = ", ".join(p.get_full_name() or p.username for p in cita.profesionales.all())
-            mensaje = (
-                f"Hola {paciente.nombre_cuidador}, le recordamos la cita de "
-                f"{paciente.nombre_completo} el {cita.fecha.strftime('%d-%m-%Y')} "
-                f"a las {cita.hora_inicio.strftime('%H:%M')} con {profesionales}. "
-                f"Responda CONFIRMO para confirmar su asistencia."
-            )
+            if asistencia.destinatario == Destinatario.CUIDADOR:
+                mensaje = (
+                    f"Hola {paciente.nombre_cuidador}, le recordamos su cita de apoyo el "
+                    f"{cita.fecha.strftime('%d-%m-%Y')} a las {cita.hora_inicio.strftime('%H:%M')} "
+                    f"con {profesionales}. Responda CONFIRMO para confirmar su asistencia."
+                )
+            else:
+                mensaje = (
+                    f"Hola {paciente.nombre_cuidador}, le recordamos la cita de "
+                    f"{paciente.nombre_completo} el {cita.fecha.strftime('%d-%m-%Y')} "
+                    f"a las {cita.hora_inicio.strftime('%H:%M')} con {profesionales}. "
+                    f"Responda CONFIRMO para confirmar su asistencia."
+                )
 
             recordatorio = RecordatorioWhatsApp.objects.create(
                 cita=cita, paciente=paciente, telefono_destino=telefono, mensaje=mensaje

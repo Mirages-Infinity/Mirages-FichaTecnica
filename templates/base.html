@@ -63,6 +63,10 @@
                 {% include 'partials/_icono.html' with icono='diagnostico' %}
                 Diagnósticos
             </a>
+            <a href="{% url 'core:lista_reportes' %}" class="{% if request.resolver_match.url_name == 'lista_reportes' %}nav-link-active{% else %}nav-link{% endif %} justify-between">
+                <span class="flex items-center gap-3">{% include 'partials/_icono.html' with icono='alerta' %} Reportes de problemas</span>
+                {% if reportes_pendientes_nav %}<span class="badge badge-coral">{{ reportes_pendientes_nav }}</span>{% endif %}
+            </a>
             {% endif %}
         </nav>
 
@@ -73,9 +77,13 @@
                 </div>
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-semibold text-slate-700">{{ user.get_full_name|default:user.username }}</p>
-                    <p class="truncate text-xs text-slate-400">{{ user.get_rol_display }}</p>
+                    <p class="truncate text-xs text-slate-400">{{ user.profesion_display }}</p>
                 </div>
             </div>
+            <a href="{% url 'core:reportar_problema' %}" class="nav-link w-full">
+                {% include 'partials/_icono.html' with icono='alerta' %}
+                Reportar un problema
+            </a>
             <a href="{% url 'accounts:cambiar_password' %}" class="nav-link w-full">
                 {% include 'partials/_icono.html' with icono='llave' %}
                 Cambiar contraseña

@@ -17,6 +17,13 @@
 </div>
 
 {% if user.es_admin %}
+{% if reportes_pendientes_nav %}
+<a href="{% url 'core:lista_reportes' %}" class="mb-6 flex items-center gap-3 rounded-xl border border-tea-coral/30 bg-tea-coral/10 px-4 py-3 text-sm font-medium text-tea-coral hover:bg-tea-coral/15">
+    {% include 'partials/_icono.html' with icono='alerta' %}
+    Tienes {{ reportes_pendientes_nav }} reporte{{ reportes_pendientes_nav|pluralize }} de problemas sin resolver.
+    <span class="ml-auto font-semibold underline">Ver reportes</span>
+</a>
+{% endif %}
 <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
     <div class="stat-card">
         <span class="section-icon h-11 w-11 bg-tea-navy/10 text-tea-navy">{% include 'partials/_icono.html' with icono='pacientes' %}</span>

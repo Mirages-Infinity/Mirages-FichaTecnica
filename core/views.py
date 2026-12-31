@@ -1,11 +1,16 @@
 from datetime import date, timedelta
 
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
-from accounts.decorators import personal_requerido
+from accounts.decorators import admin_requerido, personal_requerido
 from accounts.models import Usuario
 from agenda.models import Cita
 from pacientes.models import Paciente
+
+from .forms import ReporteProblemaForm
+from .models import ReporteProblema
 
 
 @personal_requerido
@@ -46,3 +51,39 @@ def panel(request):
         )
 
     return render(request, "core/panel.html", contexto)
+
+
+@personal_requerido
+def reportar_problema(request):
+    if request.method == "POST":
+        form = ReporteProblemaForm(request.POST)
+        if form.is_valid():
+            reporte = form.save(commit=False)
+            reporte.reportado_por = request.user
+            reporte.save()
+            messages.success(request, "Gracias, tu reporte fue enviado al administrador.")
+            return redirect("core:panel")
+    else:
+        form = ReporteProblemaForm()
+
+    return render(request, "core/reportar_problema.html", {"form": form})
+
+
+@admin_requerido
+def lista_reportes(request):
+    reportes = ReporteProblema.objects.select_related("reportado_por").all()
+    contexto = {"reportes": reportes, "estados": ReporteProblema.Estado.choices}
+    return render(request, "core/lista_reportes.html", contexto)
+
+
+@admin_requerido
+def cambiar_estado_reporte(request, pk):
+    reporte = get_object_or_404(ReporteProblema, pk=pk)
+    if request.method == "POST":
+        nuevo_estado = request.POST.get("estado")
+        if nuevo_estado in ReporteProblema.Estado.values:
+            reporte.estado = nuevo_estado
+            reporte.resuelto_en = timezone.now() if nuevo_estado == ReporteProblema.Estado.RESUELTO else None
+            reporte.save()
+            messages.success(request, "Reporte actualizado.")
+    return redirect("core:lista_reportes")

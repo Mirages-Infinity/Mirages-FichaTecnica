@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes de problemas · {{ NOMBRE_CENTRO }}{% endblock %}
+{% block encabezado %}Reportes de problemas{% endblock %}
+{% block contenido %}
+
+<div class="mb-6">
+    <p class="page-eyebrow">Administración</p>
+    <h2 class="mt-1 text-2xl font-bold text-slate-800">Reportes de problemas</h2>
+    <p class="mt-1 text-sm text-slate-500">Problemas de la plataforma reportados por el equipo.</p>
+</div>
+
+<div class="card table-wrap overflow-hidden">
+    <div class="overflow-x-auto">
+    <table>
+        <thead>
+            <tr>
+                <th>Reporte</th>
+                <th>Reportado por</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reporte in reportes %}
+            <tr>
+                <td class="max-w-sm">
+                    <p class="font-medium text-slate-800">{{ reporte.titulo }}</p>
+                    {% if reporte.pagina %}<p class="text-xs text-slate-400">{{ reporte.pagina }}</p>{% endif %}
+                    <p class="mt-1 whitespace-pre-line text-sm text-slate-600">{{ reporte.descripcion }}</p>
+                </td>
+                <td class="text-slate-600">{{ reporte.reportado_por.get_full_name|default:reporte.reportado_por.username }}</td>
+                <td class="text-slate-500 whitespace-nowrap">{{ reporte.creado_en|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <span class="badge
+                        {% if reporte.estado == 'RESUELTO' %}badge-teal
+                        {% elif reporte.estado == 'EN_REVISION' %}badge-amber
+                        {% else %}badge-coral{% endif %}">
+                        {{ reporte.get_estado_display }}
+                    </span>
+                </td>
+                <td class="text-right whitespace-nowrap">
+                    <form method="post" action="{% url 'core:cambiar_estado_reporte' reporte.pk %}" class="flex justify-end gap-2">
+                        {% csrf_token %}
+                        <select name="estado" class="input-field w-auto" onchange="this.form.submit()">
+                            {% for valor, etiqueta in estados %}
+                            <option value="{{ valor }}" {% if reporte.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">
+                <div class="empty-state">
+                    <span class="empty-icon">{% include 'partials/_icono.html' with icono='carpeta' %}</span>
+                    <p class="text-sm text-slate-400">No hay reportes de problemas.</p>
+                </div>
+            </td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

@@ -70,7 +70,7 @@
                             {% if paciente.color_grado_tea == 'verde' %}badge-teal
                             {% elif paciente.color_grado_tea == 'naranja' %}badge-amber
                             {% else %}badge-coral{% endif %}">
-                            TEA {{ paciente.get_grado_tea_display }}
+                            {{ paciente.get_grado_tea_display }}
                         </span>
                         {% endif %}
                     </div>

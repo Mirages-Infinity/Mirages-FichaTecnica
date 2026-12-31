@@ -6,11 +6,30 @@ from django.forms import modelformset_factory
 from accounts.models import Usuario
 from pacientes.models import Paciente
 
-from .models import BloqueoHorario, Cita, Destinatario, HorarioProfesional, horario_de
+from .models import (
+    HORARIO_GLOBAL_FIN,
+    HORARIO_GLOBAL_INICIO,
+    BloqueoHorario,
+    Cita,
+    Destinatario,
+    HorarioProfesional,
+    horario_de,
+)
 
 CAMPO_CLASES = "input-field"
 DURACION_SESION = timedelta(hours=1)
 FORMATOS_HORA = ["%H:%M", "%H:%M:%S"]
+
+
+def horas_disponibles():
+    """Horas en punto entre el horario global de atención (p.ej. 08:00 a 16:00)."""
+    horas = []
+    hora = HORARIO_GLOBAL_INICIO.hour
+    while hora < HORARIO_GLOBAL_FIN.hour:
+        etiqueta = f"{hora:02d}:00"
+        horas.append((etiqueta, etiqueta))
+        hora += 1
+    return horas
 
 
 class CitaForm(forms.ModelForm):
@@ -29,9 +48,10 @@ class CitaForm(forms.ModelForm):
         widget=forms.DateInput(attrs={"class": CAMPO_CLASES, "type": "date"}, format="%Y-%m-%d"),
         input_formats=["%Y-%m-%d"],
     )
-    hora_inicio = forms.TimeField(
-        widget=forms.TimeInput(attrs={"class": CAMPO_CLASES, "type": "time"}, format="%H:%M"),
-        input_formats=["%H:%M", "%H:%M:%S"],
+    hora_inicio = forms.ChoiceField(
+        choices=horas_disponibles,
+        label="Hora inicio",
+        widget=forms.Select(attrs={"class": CAMPO_CLASES}),
         help_text="La sesión dura 1 hora automáticamente.",
     )
     destinatario = forms.ChoiceField(
@@ -53,9 +73,15 @@ class CitaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance.pk:
+            if self.instance.hora_inicio:
+                self.initial["hora_inicio"] = self.instance.hora_inicio.strftime("%H:%M")
             primera_asistencia = self.instance.asistencias.first()
             if primera_asistencia:
                 self.fields["destinatario"].initial = primera_asistencia.destinatario
+
+    def clean_hora_inicio(self):
+        valor = self.cleaned_data["hora_inicio"]
+        return datetime.strptime(valor, "%H:%M").time()
 
     def clean(self):
         cleaned = super().clean()

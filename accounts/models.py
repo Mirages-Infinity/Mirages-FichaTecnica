@@ -60,8 +60,7 @@ class Usuario(AbstractUser):
     es_coordinadora_programa = models.BooleanField(
         default=False,
         verbose_name="Coordinadora del programa",
-        help_text="Marca a la Terapeuta Ocupacional a cargo del programa. Además del administrador, "
-        "solo ella puede registrar pacientes nuevos.",
+        help_text="Marca a la Terapeuta Ocupacional a cargo del programa.",
     )
 
     class Meta:
@@ -81,4 +80,13 @@ class Usuario(AbstractUser):
 
     @property
     def puede_agregar_pacientes(self):
-        return self.es_admin or self.es_coordinadora_programa
+        return self.es_admin or self.es_medico
+
+    @property
+    def profesion_display(self):
+        """Lo que se muestra como "profesión" del usuario en la interfaz."""
+        if self.titulo_profesional:
+            return self.titulo_profesional
+        if self.especialidad:
+            return self.especialidad.nombre
+        return self.get_rol_display()

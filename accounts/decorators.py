@@ -34,13 +34,13 @@ def personal_requerido(view_func):
 
 
 def puede_agregar_pacientes_requerido(view_func):
-    """Solo el administrador y la Coordinadora del programa pueden agregar pacientes nuevos."""
+    """Administradores y médicos/profesionales pueden agregar pacientes nuevos."""
 
     @wraps(view_func)
     @login_required
     def wrapper(request, *args, **kwargs):
         if not request.user.puede_agregar_pacientes:
-            messages.error(request, "Solo la Coordinadora del programa o un administrador pueden agregar pacientes nuevos.")
+            messages.error(request, "No tienes permiso para agregar pacientes nuevos.")
             return redirect("pacientes:lista")
         return view_func(request, *args, **kwargs)
 
